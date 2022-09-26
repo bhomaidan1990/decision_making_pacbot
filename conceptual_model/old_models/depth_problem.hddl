@@ -1,0 +1,837 @@
+(define (problem main)
+    (:domain Legos_in_depth)
+    (:objects
+        ; Gripper
+        g - Gripper
+        ; Workspace Points, and Neighbouring points.
+        ;                       ------------------------------------      
+        ;  ===== g2             |             y_plus               |
+        ; ||                    |                                  |
+        ; YuMi  p_xx_yy_zz      | x_minus    p_xx_yy_zz    x_plus  |
+        ; ||                    |                                  |
+        ;  ===== g1             |             y_minus              |
+        ;                       ------------------------------------
+        ;-----------------------------------------------------------------------------------------------------------------------------
+        ; =================================================( Shape )==================================================================
+                                 p_02_08_b  p_02_09_b  p_02_10_b  p_02_11_b
+                                                       p_03_10_b  p_03_11_b
+                                                                  p_04_11_b  p_04_12_b
+                                                                  p_05_11_b  p_05_12_b  p_05_13_b  p_05_14_b
+                                                                                        p_06_13_b                       ; base
+        ;             p_xx_07_z  p_xx_08_z  p_xx_09_z  p_xx_10_z  p_xx_11_z  p_xx_12_z  p_xx_13_z  p_xx_14_z  p_xx_15_z
+        ; p_01_yy_z
+                                 p_01_08_0  p_01_09_0  p_01_10_0  p_01_11_0  
+        ; p_02_yy_z  
+                      p_02_07_0  p_02_08_0  p_02_09_0  p_02_10_0  p_02_11_0  p_02_12_0                                                     
+        ; p_03_yy_z  
+                                 p_03_08_0  p_03_09_0  p_03_10_0  p_03_11_0  p_03_12_0                                          
+        ; p_04_yy_z  
+                                                       p_04_10_0  p_04_11_0  p_04_12_0  p_04_13_0  p_04_14_0                                       
+        ; p_05_yy_z  
+                                                       p_05_10_0  p_05_11_0  p_05_12_0  p_05_13_0  p_05_14_0  p_05_15_0     
+        ; p_06_yy_z  
+                                                                  p_06_11_0  p_06_12_0  p_06_13_0  p_06_14_0        
+        ; p_07_yy_z  
+                                                                                        p_07_13_0                        ; Level 0
+        ;-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.
+        ;             p_xx_07_z  p_xx_08_z  p_xx_09_z  p_xx_10_z  p_xx_11_z  p_xx_12_z  p_xx_13_z  p_xx_14_z  p_xx_15_z
+        ; p_01_yy_z
+                                            p_01_09_1  p_01_10_1  p_01_11_1  
+        ; p_02_yy_z  
+                                 p_02_08_1  p_02_09_1  p_02_10_1  p_02_11_1  p_02_12_1                                                     
+        ; p_03_yy_z  
+                                            p_03_09_1  p_03_10_1  p_03_11_1                                                     
+        ; p_04_yy_z  
+                                                                             p_04_12_1  p_04_13_1  p_04_14_1                                       
+        ; p_05_yy_z  
+                                                                  p_05_11_1  p_05_12_1  p_05_13_1  p_05_14_1  p_05_15_1     
+        ; p_06_yy_z  
+                                                                             p_06_12_1  p_06_13_1  p_06_14_1        
+        ; p_07_yy_z  
+                                                                                        p_07_13_1                        ; Level 1
+        ;-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.
+        ;             p_xx_07_z  p_xx_08_z  p_xx_09_z  p_xx_10_z  p_xx_11_z  p_xx_12_z  p_xx_13_z  p_xx_14_z  p_xx_15_z
+        ; p_01_yy_z
+                                            p_01_09_2  p_01_10_2  p_01_11_2
+        ; p_02_yy_z  
+                                 p_02_08_2  p_02_09_2  p_02_10_2  p_02_11_2  p_02_12_2
+        ; p_03_yy_z  
+                                            p_03_09_2  p_03_10_2  p_03_11_2
+        ; p_04_yy_z  
+                                                                             p_04_12_2  p_04_13_2
+        ; p_05_yy_z  
+                                                                  p_05_11_2  p_05_12_2  p_05_13_2  p_05_14_2
+        ; p_06_yy_z  
+                                                                             p_06_12_2  p_06_13_2                        ; Level 2
+        ;-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.
+        ;             p_xx_07_z  p_xx_08_z  p_xx_09_z  p_xx_10_z  p_xx_11_z  p_xx_12_z  p_xx_13_z  p_xx_14_z  p_xx_15_z
+        ; p_01_yy_z
+                                                       p_01_10_3  p_01_11_3
+        ; p_02_yy_z  
+                                            p_02_09_3  p_02_10_3  p_02_11_3  p_02_12_3
+        ; p_03_yy_z  
+                                                       p_03_10_3  p_03_11_3
+        ; p_04_yy_z  
+                                                                                        p_04_13_3
+        ; p_05_yy_z  
+                                                                             p_05_12_3  p_05_13_3  p_05_14_3
+        ; p_06_yy_z  
+                                                                                        p_06_13_3                        ; Level 3
+        ;-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.
+        ;             p_xx_07_z  p_xx_08_z  p_xx_09_z  p_xx_10_z  p_xx_11_z 
+        ; p_01_yy_z
+                                                       p_01_10_4            
+        ; p_02_yy_z  
+                                            p_02_09_4  p_02_10_4  p_02_11_4            
+        ; p_03_yy_z  
+                                                       p_03_10_4            - Pos                                        ; Level 4
+        ;------------------------------------------------------------------------------------------------------------------------------------
+        ; -------
+        ; | 2x2 |
+        ; -------
+        ; Human Stock
+        w_2x2_3 ; human stock
+        w_2x2_4 ; human stock
+        r_2x2_3 ; human stock
+        r_2x2_4 ; human stock
+        l_2x2_3 ; human stock
+        l_2x2_4 ; human stock
+        y_2x2_3 ; human stock
+        
+        ; Left Gripper Stock
+        w_2x2_1 ; left  gripper stock
+        r_2x2_1 ; left  gripper stock
+        b_2x2_1 ; left  gripper stock
+        o_2x2_1 ; left  gripper stock
+        ; Right Gripper Stock
+        w_2x2_2 ; right gripper stock
+        r_2x2_2 ; right gripper stock
+        b_2x2_2 ; right gripper stock
+        o_2x2_2 ; right gripper stock
+        - Block_2x2
+
+        ; -------
+        ; | 2x4 |
+        ; -------
+        ; Human Stock
+        r_2x4_3 ; human stock
+        y_2x4_3 ; human stock
+        ; Left Gripper Stock
+        y_2x4_1 ; left  gripper stock
+        b_2x4_1 ; left  gripper stock
+        ; Right Gripper Stock
+        y_2x4_2 ; right gripper stock
+        b_2x4_2 ; right gripper stock
+        - Block_2x4
+        ; -------------
+        ; | Directions|
+        ; -------------  
+        y_minus y_plus no_d - Direction
+        ;---------------------------------------------------------------------
+        ; 129 objects in Total: 1 grippers, 104 Pos, 22 Blocks, 3 Directions |
+        ;---------------------------------------------------------------------
+    )
+    (:htn
+        :ordered-subtasks
+        (and
+            ;##################
+            ; Level 0 Pattern |
+            ;##################
+            ;==================
+            ; p_02_08_0 w_2x2 | 1
+            ;==================
+            ; Left Arm
+            (t1 (PICK g w_2x2_1 no_d))
+            (t2 (PLACE g w_2x2_1 p_02_08_0))
+            ; ; Right Arm
+            ; (t1 (PICK g w_2x2_2 no_d))
+            ; (t2 (PLACE g w_2x2_2 p_02_08_0))
+            ;==================
+            ; p_02_09_0 r_2x2 | 2
+            ;==================
+            ; Left Arm
+            (t3 (PICK g r_2x2_1 no_d))
+            (t4 (PLACE g r_2x2_1 p_02_09_0))
+            ; ; Right Arm
+            ; (t3 (PICK g r_2x2_2 no_d))
+            ; (t4 (PLACE g r_2x2_2 p_02_09_0))
+            ;============================
+            ; p_02_10_0 p_02_11_0 b_2x4 | 3
+            ;============================
+            ; Left Arm
+            (t5 (PICK g b_2x4_1 y_minus))
+            (t6 (PLACE g b_2x4_1 p_02_10_0))
+            ; ; right Arm
+            ; (t5 (PICK g b_2x4_2 y_minus))
+            ; (t6 (PLACE g b_2x4_2 p_02_10_0))
+            ;============================
+            ; p_03_11_0 p_04_11_0 y_2x4 | 4
+            ;============================
+            ; Left Arm
+            (t7 (PICK g y_2x4_1 y_minus))
+            (t8 (rotate_2x4_left_loaded_gripper_V2H_clk g y_2x4_1))
+            (t9 (PLACE g y_2x4_1 p_03_11_0))
+            ; ; Right Arm
+            ; (t7 (PICK g y_2x4_2 y_minus))
+            ; (t8 (rotate_2x4_left_loaded_gripper_V2H_clk g y_2x4_2))
+            ; (t9 (PLACE g y_2x4_2 p_03_11_0))
+            ;==================
+            ; p_05_11_0 w_2x2 | 5
+            ;==================
+            ; ; Left Arm
+            ; (t10 (PICK g w_2x2_1 no_d))
+            ; ; optional rotation
+            ; (t11 (rotate_2x2_loaded_gripper_V2H g w_2x2_1))
+            ; (t12 (PLACE g w_2x2_1 p_05_11_0))
+            ; Right Arm
+            (t10 (PICK g w_2x2_2 no_d))
+            ; optional rotation
+            (t11 (rotate_2x2_loaded_gripper_V2H g w_2x2_2))
+            (t12 (PLACE g w_2x2_2 p_05_11_0))
+            ;==================
+            ; p_06_13_0 r_2x2 | 8
+            ;==================
+            ; ; Left Arm
+            ; (t13 (PICK g r_2x2_1 no_d))
+            ; (t14 (rotate_2x2_loaded_gripper_V2H g r_2x2_1))
+            ; (t15 (PLACE g r_2x2_1 p_06_13_0))
+            ; right Arm
+            (t13 (PICK g r_2x2_2 no_d))
+            (t14 (rotate_2x2_loaded_gripper_V2H g r_2x2_2))
+            (t15 (PLACE g r_2x2_2 p_06_13_0))
+            ;##################
+            ; Level 1 Pattern |
+            ;##################
+            ;============================
+            ; p_02_10_1 p_02_11_1 b_2x4 | 10
+            ;============================
+            ; ; Left Arm
+            ; (t16 (PICK g b_2x4_1 y_minus))
+            ; (t17 (PLACE g b_2x4_1 p_02_10_1))
+            ; Right Arm
+            (t16 (PICK g b_2x4_2 y_minus))
+            (t17 (PLACE g b_2x4_2 p_02_10_1))
+            ;==================
+            ; p_05_12_1 o_2x2 | 11 / Dependant on Human Action
+            ;==================
+            ; ; Left Arm
+            ; (t18 (PICK g o_2x2_1 no_d))
+            ; (t19 (PLACE g o_2x2_1 p_05_12_1))
+            ; ; right Arm
+            ; (t18 (PICK g o_2x2_2 no_d))
+            ; (t19 (PLACE g o_2x2_2 p_05_12_1))
+            ;============================
+            ; p_05_13_1 p_05_14_1 y_2x4 | 12 / Dependant on Human Action
+            ;============================
+            ; ; Left Arm
+            ; (t20 (PICK g y_2x4_1 y_plus))
+            ; (t21 (PLACE g y_2x4_1 p_05_14_1))
+            ; ; Right Arm
+            ; (t20 (PICK g y_2x4_2 y_plus))
+            ; (t21 (PLACE g y_2x4_2 p_05_14_1))
+            ;##################
+            ; Level 2 Pattern |
+            ;##################
+            ;==================
+            ; p_02_09_2 w_2x2 | 14
+            ;==================
+            ; ; Left Arm
+            ; (t22 (PICK g w_2x2_1 no_d))
+            ; (t23 (PLACE g w_2x2_1 p_02_09_2))
+            ; ; Right Arm
+            ; (t22 (PICK g w_2x2_2 no_d))
+            ; (t23 (PLACE g w_2x2_2 p_02_09_2))
+            ;============================
+            ; p_02_10_2 p_02_11_2 y_2x4 | 15
+            ;============================
+            ; ; Left Arm
+            ; (t24 (PICK g y_2x4_1 y_minus))
+            ; (t25 (PLACE g y_2x4_1 p_02_10_2))
+            ; Right Arm
+            (t24 (PICK g y_2x4_2 y_minus))
+            (t25 (PLACE g y_2x4_2 p_02_10_2))
+            ;==================
+            ; p_05_13_2 b_2x2 | 17 / Dependant on Human Action
+            ;==================
+            ; ; Left Arm
+            ; (t26 (PICK g b_2x2_1 no_d))
+            ; (t27 (PLACE g b_2x2_1 p_05_13_2))
+            ; ; Right Arm
+            ; (t26 (PICK g b_2x2_2 no_d))
+            ; (t27 (PLACE g b_2x2_2 p_05_13_2))
+            ;##################
+            ; Level 3 Pattern |
+            ;##################
+            ;==================
+            ; p_02_10_3 b_2x2 | 18
+            ;==================
+            ; Left Arm
+            (t28 (PICK g b_2x2_1 no_d))
+            (t29 (PLACE g b_2x2_1 p_02_10_3))
+            ; ; Right Arm
+            ; (t28 (PICK g b_2x2_2 no_d))
+            ; (t29 (PLACE g b_2x2_2 p_02_10_3))
+            ; ;==================
+            ; p_02_11_3 o_2x2 | 19
+            ;==================
+            ; ; Left Arm
+            ; (t30 (PICK g o_2x2_1 no_d))
+            ; (t31 (PLACE g o_2x2_1 p_02_11_3))
+            ; Right Arm
+            (t30 (PICK g o_2x2_2 no_d))
+            (t31 (PLACE g o_2x2_2 p_02_11_3))
+            ;===================
+            ; p_05_13_3  r_2x2 | 20 / Dependant on Human Action
+            ;===================
+            ; ; Left Arm
+            ; (t32 (PICK g r_2x2_1 no_d))
+            ; (t33 (PLACE g r_2x2_1 p_05_13_3))
+            ; ; Right Arm
+            ; (t32 (PICK g r_2x2_2 no_d))
+            ; (t33 (PLACE g r_2x2_2 p_05_13_3))
+            ;##################
+            ; Level 4 Pattern |
+            ;##################
+            ;==================
+            ; p_02_10_4 r_2x2 | 21
+            ;==================
+            ; ; Left Arm
+            ; (t34 (PICK g r_2x2_1 no_d))
+            ; (t35 (PLACE g r_2x2_1 p_02_10_4))
+            ; ; Right Arm
+            ; (t34 (PICK g r_2x2_2 no_d))
+            ; (t35 (PLACE g r_2x2_2 p_02_10_4))
+        )
+    )
+
+    (:init
+        ;;--------------------
+        ;; Gripper Relations |
+        ;;--------------------
+        ;; vertical gripper
+        (gripper_vertical g)
+        ;; unloaded gripper
+        ( unloaded g )
+        ;;-------------
+        ;; directions |
+        ;;-------------
+        (no_dir no_d)
+        (left_direction y_minus)
+        (right_direction y_plus)
+
+        ;;------------------
+        ;; Empty Locations |
+        ;;------------------
+        ;; Workspace |
+        ;;------------                                                     
+        ;; Level 0
+        ( empty_location p_02_08_0 )
+        ( empty_location p_02_09_0 )
+        ( empty_location p_02_10_0 )
+        ( empty_location p_02_11_0 )
+        ( empty_location p_03_11_0 )
+        ( empty_location p_04_11_0 )
+        ( empty_location p_05_11_0 )
+        ( empty_location p_05_12_0 )
+        ( empty_location p_05_13_0 )
+        ( empty_location p_05_14_0 )
+        ( empty_location p_06_13_0 )
+        ;; Level 1
+        ( empty_location p_02_09_1 )
+        ( empty_location p_02_10_1 )
+        ( empty_location p_02_11_1 )
+        ( empty_location p_05_12_1 )
+        ( empty_location p_05_13_1 )
+        ( empty_location p_05_14_1 )
+        ( empty_location p_06_13_1 )
+        ;; Level 2
+        ( empty_location p_02_09_2 )
+        ( empty_location p_02_10_2 )
+        ( empty_location p_02_11_2 )
+        ( empty_location p_05_12_2 )
+        ( empty_location p_05_13_2 )
+        ;; Level 3
+        ( empty_location p_02_10_3 )
+        ( empty_location p_02_11_3 )
+        ( empty_location p_05_13_3 )
+        ;; Level4
+        ( empty_location p_02_10_4 )
+        ;;--------
+        ;; Fixed |
+        ;;--------
+        ;; Level 0
+        ( empty_location p_01_08_0 )
+        ( empty_location p_01_09_0 )
+        ( empty_location p_01_10_0 )
+        ( empty_location p_01_11_0 )
+        ( empty_location p_02_07_0 )
+        ( empty_location p_02_12_0 )
+        ( empty_location p_03_08_0 )
+        ( empty_location p_03_09_0 )
+        ( empty_location p_03_10_0 )
+        ( empty_location p_03_12_0 )
+        ( empty_location p_04_10_0 )
+        ( empty_location p_04_12_0 )
+        ( empty_location p_04_13_0 )
+        ( empty_location p_04_14_0 )
+        ( empty_location p_05_10_0 )
+        ( empty_location p_05_15_0 )
+        ( empty_location p_06_11_0 )
+        ( empty_location p_06_12_0 )
+        ( empty_location p_06_14_0 )
+        ( empty_location p_07_13_0 )
+        ;; Level 1
+        ( empty_location p_01_09_1 )
+        ( empty_location p_01_10_1 )
+        ( empty_location p_01_11_1 )
+        ( empty_location p_02_08_1 )
+        ( empty_location p_02_12_1 )
+        ( empty_location p_03_09_1 )
+        ( empty_location p_03_10_1 )
+        ( empty_location p_03_11_1 )
+        ( empty_location p_04_12_1 )
+        ( empty_location p_04_13_1 )
+        ( empty_location p_04_14_1 )
+        ( empty_location p_05_11_1 )
+        ( empty_location p_05_15_1 )
+        ( empty_location p_06_12_1 )
+        ( empty_location p_06_14_1 )
+        ( empty_location p_07_13_1 )
+        ;; Level 2
+        ( empty_location p_01_09_2 )
+        ( empty_location p_01_10_2 )
+        ( empty_location p_01_11_2 )
+        ( empty_location p_02_08_2 )
+        ( empty_location p_02_12_2 )
+        ( empty_location p_03_09_2 )
+        ( empty_location p_03_10_2 )
+        ( empty_location p_03_11_2 )
+        ( empty_location p_04_12_2 )
+        ( empty_location p_04_13_2 )
+        ( empty_location p_05_11_2 )
+        ( empty_location p_05_14_2 )
+        ( empty_location p_06_12_2 )
+        ( empty_location p_06_13_2 )
+        ;; Level 3
+        ( empty_location p_01_10_3 )
+        ( empty_location p_01_11_3 )
+        ( empty_location p_02_09_3 )
+        ( empty_location p_02_12_3 )
+        ( empty_location p_03_10_3 )
+        ( empty_location p_03_11_3 )
+        ( empty_location p_04_13_3 )
+        ( empty_location p_05_12_3 )
+        ( empty_location p_05_14_3 )
+        ( empty_location p_06_13_3 )
+        ;; Level 4
+        ( empty_location p_01_10_4 )
+        ( empty_location p_02_09_4 )
+        ( empty_location p_02_11_4 )
+        ( empty_location p_03_10_4 )
+        ;;-------------
+        ;; Directions |
+        ;;-------------
+        ;; x_plus +x
+        ;; Level 0
+        ( x_plus p_03_08_0 p_02_08_0 )
+        ( x_plus p_02_08_0 p_01_08_0 )
+        ( x_plus p_03_09_0 p_02_09_0 )
+        ( x_plus p_02_09_0 p_01_09_0 )
+        ( x_plus p_05_10_0 p_04_10_0 )
+        ( x_plus p_04_10_0 p_03_10_0 )
+        ( x_plus p_03_10_0 p_02_10_0 )
+        ( x_plus p_02_10_0 p_01_10_0 )
+        ( x_plus p_06_11_0 p_05_11_0 )
+        ( x_plus p_05_11_0 p_04_11_0 )
+        ( x_plus p_04_11_0 p_03_11_0 )
+        ( x_plus p_03_11_0 p_02_11_0 )
+        ( x_plus p_02_11_0 p_01_11_0 )
+        ( x_plus p_06_12_0 p_05_12_0 )
+        ( x_plus p_05_12_0 p_04_12_0 )
+        ( x_plus p_04_12_0 p_03_12_0 )
+        ( x_plus p_03_12_0 p_02_12_0 )
+        ( x_plus p_07_13_0 p_06_13_0 )
+        ( x_plus p_06_13_0 p_05_13_0 )
+        ( x_plus p_05_13_0 p_04_13_0 )
+        ( x_plus p_06_14_0 p_05_14_0 )
+        ( x_plus p_05_14_0 p_04_14_0 )
+        ;; Level 1
+        ( x_plus p_03_09_1 p_02_09_1 )
+        ( x_plus p_02_09_1 p_01_09_1 )
+        ( x_plus p_03_10_1 p_02_10_1 )
+        ( x_plus p_02_10_1 p_01_10_1 )
+        ( x_plus p_03_11_1 p_02_11_1 )
+        ( x_plus p_02_11_1 p_01_11_1 )
+        ( x_plus p_06_12_1 p_05_12_1 )
+        ( x_plus p_05_12_1 p_04_12_1 )
+        ( x_plus p_07_13_1 p_06_13_1 )
+        ( x_plus p_06_13_1 p_05_13_1 )
+        ( x_plus p_05_13_1 p_04_13_1 )
+        ( x_plus p_06_14_1 p_05_14_1 )
+        ( x_plus p_05_14_1 p_04_14_1 )
+        ;; Level 2
+        ( x_plus p_03_09_2 p_02_09_2 )
+        ( x_plus p_02_09_2 p_01_09_2 )
+        ( x_plus p_03_10_2 p_02_10_2 )
+        ( x_plus p_02_10_2 p_01_10_2 )
+        ( x_plus p_03_11_2 p_02_11_2 )
+        ( x_plus p_02_11_2 p_01_11_2 )
+        ( x_plus p_06_12_2 p_05_12_2 )
+        ( x_plus p_05_12_2 p_04_12_2 )
+        ( x_plus p_06_13_2 p_05_13_2 )
+        ( x_plus p_05_13_2 p_04_13_2 )
+        ;; Level 3
+        ( x_plus p_03_10_3 p_02_10_3 )
+        ( x_plus p_02_10_3 p_01_10_3 )
+        ( x_plus p_03_11_3 p_02_11_3 )
+        ( x_plus p_02_11_3 p_01_11_3 )
+        ( x_plus p_06_13_3 p_05_13_3 )
+        ( x_plus p_05_13_3 p_04_13_3 )
+        ;; Level 4
+        ( x_plus p_03_10_4 p_02_10_4 )
+        ( x_plus p_02_10_4 p_01_10_4 )
+        ;;-------------
+        ;; x_minus -x |
+        ;;-------------
+        ;; Level 0
+        ( x_minus p_02_08_0 p_03_08_0 )
+        ( x_minus p_01_08_0 p_02_08_0 )
+        ( x_minus p_02_09_0 p_03_09_0 )
+        ( x_minus p_01_09_0 p_02_09_0 )
+        ( x_minus p_04_10_0 p_05_10_0 )
+        ( x_minus p_03_10_0 p_04_10_0 )
+        ( x_minus p_02_10_0 p_03_10_0 )
+        ( x_minus p_01_10_0 p_02_10_0 )
+        ( x_minus p_05_11_0 p_06_11_0 )
+        ( x_minus p_04_11_0 p_05_11_0 )
+        ( x_minus p_03_11_0 p_04_11_0 )
+        ( x_minus p_02_11_0 p_03_11_0 )
+        ( x_minus p_01_11_0 p_02_11_0 )
+        ( x_minus p_05_12_0 p_06_12_0 )
+        ( x_minus p_04_12_0 p_05_12_0 )
+        ( x_minus p_03_12_0 p_04_12_0 )
+        ( x_minus p_02_12_0 p_03_12_0 )
+        ( x_minus p_06_13_0 p_07_13_0 )
+        ( x_minus p_05_13_0 p_06_13_0 )
+        ( x_minus p_04_13_0 p_05_13_0 )
+        ( x_minus p_05_14_0 p_06_14_0 )
+        ( x_minus p_04_14_0 p_05_14_0 )
+        ;; Level 1
+        ( x_minus p_02_09_1 p_03_09_1 )
+        ( x_minus p_01_09_1 p_02_09_1 )
+        ( x_minus p_02_10_1 p_03_10_1 )
+        ( x_minus p_01_10_1 p_02_10_1 )
+        ( x_minus p_02_11_1 p_03_11_1 )
+        ( x_minus p_01_11_1 p_02_11_1 )
+        ( x_minus p_05_12_1 p_06_12_1 )
+        ( x_minus p_04_12_1 p_05_12_1 )
+        ( x_minus p_05_13_1 p_06_13_1 )
+        ( x_minus p_04_13_1 p_05_13_1 )
+        ( x_minus p_06_13_1 p_07_13_1 )
+        ( x_minus p_05_14_1 p_06_14_1 )
+        ( x_minus p_04_14_1 p_05_14_1 )
+        ;; Level 2
+        ( x_minus p_02_09_2 p_03_09_2 )
+        ( x_minus p_01_09_2 p_02_09_2 )
+        ( x_minus p_02_10_2 p_03_10_2 )
+        ( x_minus p_01_10_2 p_02_10_2 )
+        ( x_minus p_02_11_2 p_03_11_2 )
+        ( x_minus p_01_11_2 p_02_11_2 )
+        ( x_minus p_05_12_2 p_06_12_2 )
+        ( x_minus p_04_12_2 p_05_12_2 )
+        ( x_minus p_05_13_2 p_06_13_2 )
+        ( x_minus p_04_13_2 p_05_13_2 )
+        ;; Level 3
+        ( x_minus p_02_10_3 p_03_10_3 )
+        ( x_minus p_01_10_3 p_02_10_3 )
+        ( x_minus p_02_11_3 p_03_11_3 )
+        ( x_minus p_01_11_3 p_02_11_3 )
+        ( x_minus p_05_13_3 p_06_13_3 )
+        ( x_minus p_04_13_3 p_05_13_3 )
+        ;; Level 4
+        ( x_minus p_02_10_4 p_03_10_4 )
+        ( x_minus p_01_10_4 p_02_10_4 )
+        ;;------------
+        ;; y_plus +y |
+        ;;------------
+        ;; Level 0
+        ( y_plus p_01_09_0 p_01_08_0 )
+        ( y_plus p_01_10_0 p_01_09_0 )
+        ( y_plus p_01_11_0 p_01_10_0 )
+        ( y_plus p_02_08_0 p_02_07_0 )
+        ( y_plus p_02_09_0 p_02_08_0 )
+        ( y_plus p_02_10_0 p_02_09_0 )
+        ( y_plus p_02_11_0 p_02_10_0 )
+        ( y_plus p_02_12_0 p_02_11_0 )
+        ( y_plus p_03_09_0 p_03_08_0 )
+        ( y_plus p_03_10_0 p_03_09_0 )
+        ( y_plus p_03_11_0 p_03_10_0 )
+        ( y_plus p_03_12_0 p_03_11_0 )
+        ( y_plus p_04_11_0 p_04_10_0 )
+        ( y_plus p_04_12_0 p_04_11_0 )
+        ( y_plus p_04_13_0 p_04_12_0 )
+        ( y_plus p_04_14_0 p_04_13_0 )
+        ( y_plus p_05_11_0 p_05_10_0 )
+        ( y_plus p_05_12_0 p_05_11_0 )
+        ( y_plus p_05_13_0 p_05_12_0 )
+        ( y_plus p_05_14_0 p_05_13_0 )
+        ( y_plus p_05_15_0 p_05_14_0 )
+        ( y_plus p_06_12_0 p_06_11_0 )
+        ( y_plus p_06_13_0 p_06_12_0 )
+        ( y_plus p_06_14_0 p_06_13_0 )
+        ;; Level 1
+        ( y_plus p_01_10_1 p_01_09_1 )
+        ( y_plus p_01_11_1 p_01_10_1 )
+        ( y_plus p_02_09_1 p_02_08_1 )
+        ( y_plus p_02_10_1 p_02_09_1 )
+        ( y_plus p_02_11_1 p_02_10_1 )
+        ( y_plus p_02_12_1 p_02_11_1 )
+        ( y_plus p_03_10_1 p_03_09_1 )
+        ( y_plus p_03_11_1 p_03_10_1 )
+        ( y_plus p_04_13_1 p_04_12_1 )
+        ( y_plus p_04_14_1 p_04_13_1 )
+        ( y_plus p_05_12_1 p_05_11_1 )
+        ( y_plus p_05_13_1 p_05_12_1 )
+        ( y_plus p_05_14_1 p_05_13_1 )
+        ( y_plus p_05_15_1 p_05_14_1 )
+        ( y_plus p_06_13_1 p_06_12_1 )
+        ( y_plus p_06_14_1 p_06_13_1 )
+        ;; Level 2
+        ( y_plus p_01_10_2 p_01_09_2 )
+        ( y_plus p_01_11_2 p_01_10_2 )
+        ( y_plus p_02_09_2 p_02_08_2 )
+        ( y_plus p_02_10_2 p_02_09_2 )
+        ( y_plus p_02_11_2 p_02_10_2 )
+        ( y_plus p_02_12_2 p_02_11_2 )
+        ( y_plus p_03_10_2 p_03_09_2 )
+        ( y_plus p_03_11_2 p_03_10_2 )
+        ( y_plus p_04_13_2 p_04_12_2 )
+        ( y_plus p_05_12_2 p_05_11_2 )
+        ( y_plus p_05_13_2 p_05_12_2 )
+        ( y_plus p_05_14_2 p_05_13_2 )
+        ( y_plus p_06_13_2 p_06_12_2 )
+        ;; Level 3
+        ( y_plus p_01_11_3 p_01_10_3 )
+        ( y_plus p_02_10_3 p_02_09_3 )
+        ( y_plus p_02_11_3 p_02_10_3 )
+        ( y_plus p_02_12_3 p_02_11_3 )
+        ( y_plus p_03_11_3 p_03_10_3 )
+        ( y_plus p_05_13_3 p_05_12_3 )
+        ( y_plus p_05_14_3 p_05_13_3 )
+        ;; Level 4
+        ( y_plus p_02_10_4 p_02_09_4 )
+        ( y_plus p_02_11_4 p_02_10_4 )
+        ;;-------------
+        ;; y_minus -y |
+        ;;-------------
+        ;; Level 0
+        ( y_minus p_01_08_0 p_01_09_0 )
+        ( y_minus p_01_09_0 p_01_10_0 )
+        ( y_minus p_01_10_0 p_01_11_0 )
+        ( y_minus p_02_07_0 p_02_08_0 )
+        ( y_minus p_02_08_0 p_02_09_0 )
+        ( y_minus p_02_09_0 p_02_10_0 )
+        ( y_minus p_02_10_0 p_02_11_0 )
+        ( y_minus p_02_11_0 p_02_12_0 )
+        ( y_minus p_03_08_0 p_03_09_0 )
+        ( y_minus p_03_09_0 p_03_10_0 )
+        ( y_minus p_03_10_0 p_03_11_0 )
+        ( y_minus p_03_11_0 p_03_12_0 )
+        ( y_minus p_04_10_0 p_04_11_0 )
+        ( y_minus p_04_11_0 p_04_12_0 )
+        ( y_minus p_04_12_0 p_04_13_0 )
+        ( y_minus p_04_13_0 p_04_14_0 )
+        ( y_minus p_05_10_0 p_05_11_0 )
+        ( y_minus p_05_11_0 p_05_12_0 )
+        ( y_minus p_05_12_0 p_05_13_0 )
+        ( y_minus p_05_13_0 p_05_14_0 )
+        ( y_minus p_05_14_0 p_05_15_0 )
+        ( y_minus p_06_11_0 p_06_12_0 )
+        ( y_minus p_06_12_0 p_06_13_0 )
+        ( y_minus p_06_13_0 p_06_14_0 )
+        ;; Level 1
+        ( y_minus p_01_09_1 p_01_10_1 )
+        ( y_minus p_01_10_1 p_01_11_1 )
+        ( y_minus p_02_08_1 p_02_09_1 )
+        ( y_minus p_02_09_1 p_02_10_1 )
+        ( y_minus p_02_10_1 p_02_11_1 )
+        ( y_minus p_02_11_1 p_02_12_1 )
+        ( y_minus p_03_09_1 p_03_10_1 )
+        ( y_minus p_03_10_1 p_03_11_1 )
+        ( y_minus p_04_12_1 p_04_13_1 )
+        ( y_minus p_04_13_1 p_04_14_1 )
+        ( y_minus p_05_11_1 p_05_12_1 )
+        ( y_minus p_05_12_1 p_05_13_1 )
+        ( y_minus p_05_13_1 p_05_14_1 )
+        ( y_minus p_05_14_1 p_05_15_1 )
+        ( y_minus p_06_12_1 p_06_13_1 )
+        ( y_minus p_06_13_1 p_06_14_1 )
+        ;; Level 2
+        ( y_minus p_01_09_2 p_01_10_2 )
+        ( y_minus p_01_10_2 p_01_11_2 )
+        ( y_minus p_02_08_2 p_02_09_2 )
+        ( y_minus p_02_09_2 p_02_10_2 )
+        ( y_minus p_02_10_2 p_02_11_2 )
+        ( y_minus p_02_11_2 p_02_12_2 )
+        ( y_minus p_03_09_2 p_03_10_2 )
+        ( y_minus p_03_10_2 p_03_11_2 )
+        ( y_minus p_04_12_2 p_04_13_2 )
+        ( y_minus p_05_11_2 p_05_12_2 )
+        ( y_minus p_05_12_2 p_05_13_2 )
+        ( y_minus p_05_13_2 p_05_14_2 )
+        ( y_minus p_06_12_2 p_06_13_2 )
+        ;; Level 3
+        ( y_minus p_01_10_3 p_01_11_3 )
+        ( y_minus p_02_09_3 p_02_10_3 )
+        ( y_minus p_02_10_3 p_02_11_3 )
+        ( y_minus p_02_11_3 p_02_12_3 )
+        ( y_minus p_03_10_3 p_03_11_3 )
+        ( y_minus p_05_12_3 p_05_13_3 )
+        ( y_minus p_05_13_3 p_05_14_3 )
+        ;; Level 4
+        ( y_minus p_02_09_4 p_02_10_4 )
+        ( y_minus p_02_10_4 p_02_11_4 )
+        ;;----------
+        ;; down -z |
+        ;;----------
+        ( z_minus p_02_08_b p_02_08_0 )
+        ( z_minus p_02_08_0 p_02_08_1 )
+        ( z_minus p_02_08_1 p_02_08_2 )
+        ( z_minus p_02_09_b p_02_09_0 )
+        ( z_minus p_02_09_0 p_02_09_1 )
+        ( z_minus p_02_09_1 p_02_09_2 )
+        ( z_minus p_02_09_2 p_02_09_3 )
+        ( z_minus p_02_09_3 p_02_09_4 )
+        ( z_minus p_02_10_b p_02_10_0 )
+        ( z_minus p_02_10_0 p_02_10_1 )
+        ( z_minus p_02_10_1 p_02_10_2 )
+        ( z_minus p_02_10_2 p_02_10_3 )
+        ( z_minus p_02_10_3 p_02_10_4 )
+        ( z_minus p_02_11_b p_02_11_0 )
+        ( z_minus p_02_11_0 p_02_11_1 )
+        ( z_minus p_02_11_1 p_02_11_2 )
+        ( z_minus p_02_11_2 p_02_11_3 )
+        ( z_minus p_02_11_3 p_02_11_4 )
+        ( z_minus p_03_10_b p_03_10_0 )
+        ( z_minus p_03_10_0 p_03_10_1 )
+        ( z_minus p_03_10_1 p_03_10_2 )
+        ( z_minus p_03_10_2 p_03_10_3 )
+        ( z_minus p_03_10_3 p_03_10_4 )
+        ( z_minus p_03_11_b p_03_11_0 )
+        ( z_minus p_03_11_0 p_03_11_1 )
+        ( z_minus p_03_11_1 p_03_11_2 )
+        ( z_minus p_03_11_2 p_03_11_3 )
+        ( z_minus p_04_11_b p_04_11_0 )
+        ( z_minus p_04_12_b p_04_12_0 )
+        ( z_minus p_04_12_0 p_04_12_1 )
+        ( z_minus p_04_12_1 p_04_12_2 )
+        ( z_minus p_05_11_b p_05_11_0 )
+        ( z_minus p_05_11_0 p_05_11_1 )
+        ( z_minus p_05_11_1 p_05_11_2 )
+        ( z_minus p_05_12_b p_05_12_0 )
+        ( z_minus p_05_12_0 p_05_12_1 )
+        ( z_minus p_05_12_1 p_05_12_2 )
+        ( z_minus p_05_12_2 p_05_12_3 )
+        ( z_minus p_05_13_b p_05_13_0 )
+        ( z_minus p_05_13_0 p_05_13_1 )
+        ( z_minus p_05_13_1 p_05_13_2 )
+        ( z_minus p_05_13_2 p_05_13_3 )
+        ( z_minus p_05_14_b p_05_14_0 )
+        ( z_minus p_05_14_0 p_05_14_1 )
+        ( z_minus p_05_14_1 p_05_14_2 )
+        ( z_minus p_05_14_2 p_05_14_3 )
+        ( z_minus p_06_13_b p_06_13_0 )
+        ( z_minus p_06_13_0 p_06_13_1 )
+        ( z_minus p_06_13_1 p_06_13_2 )
+        ( z_minus p_06_13_2 p_06_13_3 )
+        ;;--------
+        ;; up +z |
+        ;;--------
+        ( z_plus p_02_08_0 p_02_08_b )
+        ( z_plus p_02_08_1 p_02_08_0 )
+        ( z_plus p_02_08_2 p_02_08_1 )
+        ( z_plus p_02_09_0 p_02_09_b )
+        ( z_plus p_02_09_1 p_02_09_0 )
+        ( z_plus p_02_09_2 p_02_09_1 )
+        ( z_plus p_02_09_3 p_02_09_2 )
+        ( z_plus p_02_09_4 p_02_09_3 )
+        ( z_plus p_02_10_0 p_02_10_b )
+        ( z_plus p_02_10_1 p_02_10_0 )
+        ( z_plus p_02_10_2 p_02_10_1 )
+        ( z_plus p_02_10_3 p_02_10_2 )
+        ( z_plus p_02_10_4 p_02_10_3 )
+        ( z_plus p_02_11_0 p_02_11_b )
+        ( z_plus p_02_11_1 p_02_11_0 )
+        ( z_plus p_02_11_2 p_02_11_1 )
+        ( z_plus p_02_11_3 p_02_11_2 )
+        ( z_plus p_02_11_4 p_02_11_3 )
+        ( z_plus p_03_10_0 p_03_10_b )
+        ( z_plus p_03_10_1 p_03_10_0 )
+        ( z_plus p_03_10_2 p_03_10_1 )
+        ( z_plus p_03_10_3 p_03_10_2 )
+        ( z_plus p_03_10_4 p_03_10_3 )
+        ( z_plus p_03_11_0 p_03_11_b )
+        ( z_plus p_03_11_1 p_03_11_0 )
+        ( z_plus p_03_11_2 p_03_11_1 )
+        ( z_plus p_03_11_3 p_03_11_2 )
+        ( z_plus p_04_11_0 p_04_11_b )
+        ( z_plus p_04_12_0 p_04_12_b )
+        ( z_plus p_04_12_1 p_04_12_0 )
+        ( z_plus p_04_12_2 p_04_12_1 )
+        ( z_plus p_05_11_0 p_05_11_b )
+        ( z_plus p_05_11_1 p_05_11_0 )
+        ( z_plus p_05_11_2 p_05_11_1 )
+        ( z_plus p_05_12_0 p_05_12_b )
+        ( z_plus p_05_12_1 p_05_12_0 )
+        ( z_plus p_05_12_2 p_05_12_1 )
+        ( z_plus p_05_12_3 p_05_12_2 )
+        ( z_plus p_05_13_0 p_05_13_b )
+        ( z_plus p_05_13_1 p_05_13_0 )
+        ( z_plus p_05_13_2 p_05_13_1 )
+        ( z_plus p_05_13_3 p_05_13_2 )
+        ( z_plus p_05_14_0 p_05_14_b )
+        ( z_plus p_05_14_1 p_05_14_0 )
+        ( z_plus p_05_14_2 p_05_14_1 )
+        ( z_plus p_05_14_3 p_05_14_2 )
+        ( z_plus p_06_13_0 p_06_13_b )
+        ( z_plus p_06_13_1 p_06_13_0 )
+        ( z_plus p_06_13_2 p_06_13_1 )
+        ( z_plus p_06_13_3 p_06_13_2 )
+        ;;-----------
+        ;; Attached |
+        ;;-----------
+        ;; -------
+        ;; | 2x2 |
+        ;; -------
+        ;; Human Stock
+        ( used w_2x2_3 ); human stock
+        ( used w_2x2_4 ); human stock
+        ( used r_2x2_3 ); human stock
+        ( used y_2x2_3 ); human stock
+        ( used l_2x2_3 ); human stock
+        ( used l_2x2_4 ); human stock
+        ( used r_2x2_4 ); human stock
+        ;; Left Gripper Stock
+        ; ( used w_2x2_1 ) ; left  gripper stock
+        ; ( used r_2x2_1 ) ; left  gripper stock
+        ; ( used b_2x2_1 ) ; left  gripper stock
+        ; ( used o_2x2_1 ) ; left  gripper stock
+        ;; Right Gripper Stock
+        ; ( used w_2x2_2 ) ; right gripper stock
+        ; ( used r_2x2_2 ) ; right gripper stock
+        ; ( used b_2x2_2 ) ; right gripper stock
+        ; ( used o_2x2_2 ) ; right gripper stock
+        ;; -------
+        ;; | 2x4 |
+        ;; -------
+        ;; Human Stock
+        ( used r_2x4_3 ); human stock
+        ( used y_2x4_3 ); human stock
+        ;; Left Gripper Stock
+        ; ( used y_2x4_1 ) ; left  gripper stock
+        ; ( used b_2x4_1 ) ; left  gripper stock
+        ;; Right Gripper Stock
+        ; ( used y_2x4_2 ) ; right gripper stock
+        ; ( used b_2x4_2 ) ; right gripper stock
+    )
+)
