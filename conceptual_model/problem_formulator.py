@@ -268,7 +268,7 @@ class problem_formulator(object):
 
     def remove_block_pos(self, block, pos):
         """
-        Function: remove_block_pos, to remove a block and a position from the PDDL problem.
+        Function: remove_block_pos, to remove a block and/or a position from the PDDL problem.
         ---
         Parameters:
         @param: None.
