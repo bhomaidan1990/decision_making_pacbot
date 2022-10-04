@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package>
-  <name>rosplan_launch</name>
+  <name>fd_planner_launch</name>
   <version>0.0.0</version>
   <description>The rosplan_launch package</description>
 

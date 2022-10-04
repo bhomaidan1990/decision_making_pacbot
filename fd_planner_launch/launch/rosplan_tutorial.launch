@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<launch>
+
+	<!-- arguments -->
+	<arg name="node_name"            default="rosplan_planner_interface" />
+	<arg name="use_problem_topic"    default="true" />
+	<arg name="problem_topic"        default="/rosplan_problem_interface/problem_instance" />
+	<arg name="planner_topic"        default="planner_output" />
+	<arg name="domain_path"	         default="$(find fd_planner_launch)/model/domain.pddl" />
+	<arg name="problem_path"         default="$(find fd_planner_launch)/model/problem.pddl" />
+	<arg name="data_path"            default="$(find fd_planner_launch)/model/" />
+	<arg name="planner_command"      default=". $(find rosplan_planning_system)/common/bin/downward/fast-downward.py --alias lama-first DOMAIN PROBLEM" />
+
+	<!-- knowledge base -->
+	<node name="rosplan_knowledge_base" pkg="rosplan_knowledge_base" type="knowledgeBase" respawn="false" output="screen">
+		<param name="domain_path" value="$(arg domain_path)" />
+		<param name="problem_path" value="$(arg problem_path)" />
+		<!-- conditional planning flags -->
+		<param name="use_unknowns" value="false" />
+	</node>
+	
+	<!-- plan parsing -->
+	<node name="rosplan_parsing_interface" pkg="rosplan_planning_system" type="pddl_simple_plan_parser" respawn="false" output="screen">
+		<param name="knowledge_base" value="rosplan_knowledge_base" />
+		<param name="planner_topic"  value="/rosplan_planner_interface/planner_output" />
+		<param name="plan_topic"     value="complete_plan" />
+	</node>
+
+	<!-- plan dispatching -->
+	<node name="rosplan_plan_dispatcher" pkg="rosplan_planning_system" type="pddl_simple_plan_dispatcher" respawn="false" output="screen">
+		<param name="knowledge_base"        value="rosplan_knowledge_base" />
+		<param name="plan_topic"            value="/rosplan_parsing_interface/complete_plan" />
+		<param name="action_dispatch_topic" value="action_dispatch" />
+		<param name="action_feedback_topic" value="action_feedback" />
+	</node>
+
+	<!-- planner interface -->
+	<node name="$(arg node_name)" pkg="rosplan_planning_system" type="fd_planner_interface" respawn="false" output="screen">
+
+		<!-- read problem from topic (instead of from file) -->
+		<param name="use_problem_topic" value="$(arg use_problem_topic)" />
+
+		<!-- ros topics -->
+		<param name="problem_topic" value="$(arg problem_topic)" />
+		<param name="planner_topic" value="$(arg planner_topic)" />
+
+		<!-- directory for files -->
+		<param name="domain_path" value="$(arg domain_path)" />
+		<param name="problem_path" value="$(arg problem_path)" />
+		<param name="data_path" value="$(arg data_path)" />
+
+		<!-- to run the planner -->
+		<!-- planner command replaces strings 'DOMAIN' and 'PROBLEM' with paths -->
+		<param name="planner_command" value="$(arg planner_command)" />
+	</node>
+
+</launch>
