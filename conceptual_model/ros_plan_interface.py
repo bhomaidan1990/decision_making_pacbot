@@ -8,6 +8,9 @@
 | France, 2022.
 | PDDL Plan Publisher.
 '''
+import rospy
+from std_msgs.msg import String
+import json
 
 class PDDLPlanPublisher:
     def __init__(self, path, pattern):
@@ -20,12 +23,28 @@ class PDDLPlanPublisher:
         """
         self.path = path
         self.pattern = pattern
+        self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
+
+    def sceneFormatter(self, data):
+        """
+        Function sceneFormatter, to interface the vision module with the planner.
+        ---
+        Paramrters:
+        @param: data, String, discrete vision representation.
+        ---
+        @return: None
+        """
+        ## Read Model Data
+        self.model = json.loads(data.data)
 
     def readScene(self):
         """
         
         """
-        pass
+        rospy.init_node('ros_plan_interface', anonymous=True)
+        rospy.Subscriber('model', String, self.sceneFormatter)
+        rospy.sleep(1)
+        rospy.spin()
 
     def createProblem(self):
         """
@@ -34,6 +53,12 @@ class PDDLPlanPublisher:
         pass
 
     def callPlanner(self):
+        """
+        
+        """
+        pass
+    
+    def accumulatePlan(self):
         """
         
         """

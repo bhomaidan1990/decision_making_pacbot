@@ -357,12 +357,9 @@ class problem_formulator(object):
         ---
         @return: None.
         """
-        if(self.pattern == "simple"):
-            with open(self.path + "simple_problem_.pddl", "w") as pddl_file:
-                pddl_file.write(self.problem)
-        else:
-            with open(self.path + "complex_problem_.pddl", "w") as pddl_file:
-                pddl_file.write(self.problem)
+        with open(self.path + "problem_.pddl", "w") as pddl_file:
+            pddl_file.write(self.problem)
+
 
     def generate_pddl_problem(self):
         """
