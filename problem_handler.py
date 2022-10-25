@@ -1,0 +1,517 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+
+'''
+| author:
+| Belal HMEDAN, 
+| LIG lab/ Marvin Team, 
+| France, 2022.
+| PDDL Problem Handler.
+'''
+from itertools import permutations
+import rospy
+from std_msgs.msg import String
+import json
+import subprocess
+
+##========================
+## Problem Handler Class |
+##========================
+
+class ProblemHandler:
+    def __init__(self, path, pattern):
+        """
+        
+        """
+        self.path = path
+        self.pattern = pattern
+        self.pattern_dict = {
+            "simple" : {
+                "white_cube"   : [["wc1", "wc2"], 
+[]],
+                "red_cube"     : [["rc1", "rc2"], 
+[]],
+                "yellow_cube"  : [["yc1"], 
+[]],
+                "yellow_brick" : [["yb1"], 
+[]],
+                "blue_brick"   : [["bb1"], 
+[]],
+                "red_brick"    : [["rb1"], 
+[]]
+            },
+            "complex": {
+                "white_cube"   : [["wc1", "wc2", "wc3", "wc4"], 
+[]],
+                "red_cube"     : [["rc1", "rc2", "rc3", "rc4"], 
+[]],
+                "yellow_cube"  : [["yc1"], 
+[]],
+                "blue_cube"    : [["bc1", "bc2"], 
+[]],
+                "light_cube"   : [["lc1", "lc2"], 
+[]],
+                "olive_cube"   : [["oc1", "oc2"], 
+[]],
+                "yellow_brick" : [["yb1", "yb2", "yb3"], 
+[]],
+                "blue_brick"   : [["bb1", "bb2"], 
+[]],
+                "red_brick"    : [["rb1"], 
+[]]
+            }
+        }
+        self.level_counter = 0
+        self.max_level = False
+        self.problem = None
+        self.predicates_map = {
+            "wc" : "white_cube",
+            "rc" : "red_cube",
+            "yc" : "yellow_cube",
+            "bc" : "blue_cube",
+            "lc" : "light_cube",
+            "oc" : "olive_cube",
+            "yb" : "yellow_brick",
+            "bb" : "blue_brick",
+            "rb" : "red_brick"
+        }
+        self.levels = {
+            0 : {},
+            1 : {},
+            2 : {},
+            3 : {},
+            4 : {}
+        }
+        self.new_state = False
+        self.old_state = ""
+        self.getState()
+        
+    def objectsGenerator(self):
+        """
+        Function: objectsGenerator, to generate the objects of the PDDL problem.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: objects, string, objects in PDDL problem format.
+        """
+        ## type : objects
+        static_objects = [
+            {"human" : ["operator"]},
+            {"robot" : ["robot_arm"]},
+            {"pos"   : ["platform"]}
+        ]
+
+        counter = 0
+        ## Base
+        objects = ["(:objects","\n",")\n"]
+
+        ## Static Objects
+        for dict in static_objects:
+            for typ in dict:
+                for obj in dict[typ]:
+                    objects.insert(-1, "    " + obj + "\n")
+                    counter += 1
+                objects.insert(-1, "    - " + typ + "\n")
+        
+        ## Dynamic Objects
+        for lego_type in self.pattern_dict[self.pattern]:
+            ## Cube
+            if(lego_type[-4:]=="cube"):
+                ## Pos
+                for pos in self.pattern_dict[self.pattern][lego_type][1]:
+                    objects.insert(objects.index("    - pos\n")-1, "    " + pos + "\n")
+                    counter += 1
+                ## Cube
+                for cub in self.pattern_dict[self.pattern][lego_type][0]:
+                    objects.insert(-1, "    " + cub + "\n")
+                    counter += 1
+                objects.insert(-1, "    - " + lego_type + "\n")
+                
+
+            ## Brick
+            elif(lego_type[-5:]=="brick"):
+                ## Pos
+                for brick in self.pattern_dict[self.pattern][lego_type][1]:
+                    for pos in brick:
+                        objects.insert(objects.index("    - pos\n")-1, "    " + pos + "\n")
+                        counter += 1
+                ## Brick
+                for brk in self.pattern_dict[self.pattern][lego_type][0]:
+                    objects.insert(-1, "    " + brk + "\n")
+                    counter += 1
+                objects.insert(-1, "    - " + lego_type + "\n")
+        
+        objects = ' '.join(objects)
+        # print("There are {} objects in this problem.".format(counter), '\n', objects)
+        return objects
+
+    def findUnderPos(self, pos):
+        """
+        Function: findUnderPos, to find the position under the given one.
+        ---
+        Parameters:
+        @param: pos, string, given position, p_xx_yy_z.
+        ---
+        @return: under_pos, string, position under given one, p_xx_yy_z.
+        """
+        new_pos = pos[:-1]
+        under_level = str( int(pos[-1]) - 1)
+        under_pos = new_pos + under_level
+        return under_pos
+
+    def initialStateGenerator(self):
+        """
+        Function: initialStateGenerator, to generate the initial state of the PDDL problem.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: initial_state, string, initial_state in PDDL problem format.
+        """
+        stock = {
+            "robot_arm" : ["wc1", "rc1", "bc1", "oc1", "yb1", "bb1"],
+            "operator"  : ["wc2", "wc3", "wc4", "rc2", "rc3", "rc4", "bc2", "oc2", "lc1", "lc2", "yc1", "yb2", "yb3", "bb2", "rb1"]
+        }
+        ## Base
+        initial_state = ["(:init","\n",")\n"]      
+        # print(self.pattern_dict[self.pattern])
+        for color_index in self.pattern_dict[self.pattern]:
+            ## Cube
+            if(color_index[-4:]=="cube"):
+                ## Pos
+                for pos in self.pattern_dict[self.pattern][color_index][1]:
+                    initial_state.insert(-1, "    ( empty {} )".format(pos) + "\n")
+                    if(pos[-1]=='0'):
+                        initial_state.insert(-1, "    ( under platform {} )".format(pos) + "\n")
+                    else:
+                        initial_state.insert(-1, "    ( under {} {} )".format(self.findUnderPos(pos), pos) + "\n")
+                ## Cube
+                for cub in self.pattern_dict[self.pattern][color_index][0]:
+                    for agent in stock:
+                        if cub in stock[agent]:
+                            initial_state.insert(-1, "    ( in_stock {} {} )".format(cub, agent) + "\n")
+                
+            ## Brick
+            elif(color_index[-5:]=="brick"):
+                ## Pos
+                for brick in self.pattern_dict[self.pattern][color_index][1]:
+                    for pos in brick:
+                        initial_state.insert(-1, "    ( empty {} )".format(pos) + "\n")
+                        if(pos[-1]=='0'):
+                            initial_state.insert(-1, "    ( under platform {} )".format(pos) + "\n")
+                        else:
+                            initial_state.insert(-1, "    ( under {} {} )".format(self.findUnderPos(pos), pos) + "\n")
+                ## Brick
+                for brk in self.pattern_dict[self.pattern][color_index][0]:
+                    for agent in stock:
+                        if brk in stock[agent]:
+                            initial_state.insert(-1, "    ( in_stock {} {} )".format(brk, agent) + "\n")
+
+
+        initial_state = ' '.join(initial_state)
+        # print(initial_state)
+        return initial_state
+
+    def orBlockGenerator(self, blocks, positions, typ="cube"):
+        """
+        Function: block_generator, to generate the AND/OR disjunctions of the PDDL problem.
+        ---
+        Parameters:
+        @param: blocks, list of strings, ctn: color/type/id number
+        @param: positions, list of strings, p_xx_yy_z.
+        @param: type, string, cube/brick.
+        ---
+        @return: or_block, string, AND/OR disjunctions in PDDL problem format.
+        """
+        ## Base
+        or_block = ["    (or\n","\n","    )\n"]
+
+        if(typ=="cube"):
+            for blk_set in permutations(blocks, len(positions)):
+                and_block = ["        (and\n","\n","            )\n"]
+                for idx, pos in enumerate(positions):
+                     and_block.insert(-1, "                ( cube_at {} {} )\n".format(blk_set[idx], pos))
+                and_block = ' '.join(and_block)
+                or_block.insert(-1, "    "+and_block)
+        elif(typ=="brick"):
+            for blk_set in permutations(blocks, len(positions)):
+                and_block = ["        (and\n","\n","            )\n"]
+                for idx, pos in enumerate(positions):
+                     and_block.insert(-1, "                ( brick_at {} {} {} )\n".format(blk_set[idx], pos[0], pos[1]))
+                and_block = ' '.join(and_block)
+                or_block.insert(-1, "    "+and_block)
+        or_block = ' '.join(or_block)
+        return or_block
+
+    def goalGenerator(self):
+        """
+        Function: goalGenerator, to generate the goal state of the PDDL problem.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: goal_state, string, goal_state in PDDL problem format.
+        """
+        ## Base
+        goal_state = ["(:goal\n (and","\n",")\n)"]
+
+        for color_index in self.pattern_dict[self.pattern]:
+            if(len(self.pattern_dict[self.pattern][color_index][1]) > 0):
+                ## Cube
+                if(color_index[-4:]=="cube"):
+                    if(len(self.pattern_dict[self.pattern][color_index][0])==1):
+                        goal_state.insert(-1, "    ( cube_at {} {} )".format(self.pattern_dict[self.pattern][color_index][0][0], self.pattern_dict[self.pattern][color_index][1][0]) + "\n")
+                    else:
+                        ## permutations 
+                        goal_state.insert(-1, "    "+self.orBlockGenerator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1]))
+
+                ## Brick
+                elif(color_index[-5:]=="brick"):
+                    if(len(self.pattern_dict[self.pattern][color_index][0])==1):
+                        goal_state.insert(-1, "    ( brick_at {} {} {} )".format(self.pattern_dict[self.pattern][color_index][0][0], self.pattern_dict[self.pattern][color_index][1][0][0],  self.pattern_dict[self.pattern][color_index][1][0][1]) + "\n")
+                    else:
+                        ## permutations 
+                        goal_state.insert(-1, "    "+self.orBlockGenerator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1], typ="brick"))
+
+        goal_state = ' '.join(goal_state)
+        return goal_state
+
+    def problemGenerator(self):
+        """
+        Function: problemGenerator, to generate the PDDL problem.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None. {problem, string, problem in PDDL problem format}.
+        """
+        ## Base
+        if(self.pattern=="complex"):
+            problem = ["(define (problem complex)", "\n","(:domain lego)","\n",")"]
+        elif(self.pattern=="simple"):
+            problem = ["(define (problem simple)", "\n","(:domain lego)","\n",")"]
+        else:
+            print("Please choose correct pattern, simple or complex")
+            return
+        problem.insert(-1, self.objectsGenerator())
+        problem.insert(-1, self.initialStateGenerator())
+        problem.insert(-1, self.goalGenerator())
+
+        problem = ' '.join(problem)
+        self.problem = problem
+
+    def removeBlockPos(self, block, pos):
+        """
+        Function: removeBlockPos, to remove a block and/or a position from the PDDL problem.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: problem, string, problem in PDDL problem format.
+        """
+        try:
+            if(block[1]=="c"):
+                for color_index in  self.pattern_dict[self.pattern]:
+                    if block in self.pattern_dict[self.pattern][color_index][0]:
+                        self.pattern_dict[self.pattern][color_index][0].remove(block)
+                    if pos in self.pattern_dict[self.pattern][color_index][1]:
+                        self.pattern_dict[self.pattern][color_index][1].remove(pos)
+
+            elif(block[1]=="b"):
+                for color_index in self.pattern_dict[self.pattern]:
+                    if(color_index[-5:]=="brick"):
+                        if block in self.pattern_dict[self.pattern][color_index][0]:
+                            self.pattern_dict[self.pattern][color_index][0].remove(block)
+                        if pos in self.pattern_dict[self.pattern][color_index][1]:
+                            self.pattern_dict[self.pattern][color_index][1].remove(pos)
+
+        except Exception as e:
+            print(e)
+
+    def updateState(self, data):
+        """
+        
+        """
+        lego_map = json.loads(data.data)
+        if(lego_map != self.old_state):
+            self.old_state = lego_map
+
+            for lego in lego_map:
+                ## Cube
+                if(lego[1]=='c'):
+                    pos = lego_map[lego][0]
+                    z = int(lego_map[lego][1]) -1
+                    self.levels[z][self.predicates_map[lego[:2]]] = [pos+"_"+f"{z:02}"]
+
+                ## Brick
+                else:
+                    pos1 = lego_map[lego][0]
+                    pos2 = lego_map[lego][1]
+                    z = int(lego_map[lego][2]) -1
+                    self.levels[z][self.predicates_map[lego[:2]]] = [pos1+"_"+f"{z:02}", pos2+"_"+f"{z:02}"]
+
+            self.new_state = True
+            # print("\nlevels\n-----\n", self.levels)
+            self.createAndSolveProblem()
+
+    def getState(self):
+        """
+        
+        """
+        rospy.init_node('problem_formulator', anonymous=True)
+        self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
+        self.rate = rospy.Rate(10) # 10hz
+        rospy.Subscriber('lego_map', String, self.updateState)
+        rospy.sleep(1)
+        rospy.spin()
+
+    def addLevel(self):
+        """
+        Function: addLevel, to add a level of blocks to the PDDL problem.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None.
+        """
+        if(bool(self.levels[self.level_counter])):
+            for lego_type in self.levels[self.level_counter]:
+                if(lego_type[-4:]=="cube"):
+                    for pos in self.levels[self.level_counter][lego_type]:
+                        self.pattern_dict[self.pattern][lego_type][1].append(pos)
+                else:
+                    self.pattern_dict[self.pattern][lego_type][1].append(self.levels[self.level_counter][lego_type])
+        
+        if(self.pattern=="simple"):
+            self.max_level = True
+        else:
+            self.level_counter += 1
+            if(self.level_counter==5):
+                self.max_level = True
+
+    def writePDDLProblem(self):
+        """
+        Function: writePDDLProblem, to write the PDDL problem to the given path.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None.
+        """
+        with open(self.path + "problem.pddl", "w") as pddl_file:
+            pddl_file.write(self.problem)
+
+    def generatePDDLProblem(self):
+        """
+        Function: generatePDDLProblem, to generate and write the PDDL problem to the given path.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None.
+        """
+        if(not self.max_level):
+            self.addLevel()
+            self.problemGenerator()
+            return True
+        else:
+            print("Max Level has already been reached!!")
+            return False
+
+    def createAndSolveProblem(self):
+        """
+        
+        """
+        self.plan = []
+        ## Loop all levels
+        while(not self.max_level):
+            self.generatePDDLProblem()
+            self.writePDDLProblem()
+            self.callPlanner()
+
+    def callPlanner(self):
+        """
+        
+        """
+        domain_path  = self.path + "domain.pddl"
+        problem_path = self.path + "problem.pddl"
+        planner_path = self.path + "downward/fast-downward.py"
+        search_options = "lama-first"
+        plan_path    = self.path +"plan.txt"
+        ## Call Planner
+        cmd = ['python3', planner_path, "--alias", search_options, "--plan-file", plan_path, domain_path, problem_path]
+        cmd2 = ['cat', plan_path]
+        result  = subprocess.run(cmd, shell=False, stdout=subprocess.PIPE)
+        result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
+        partial_plan = result2.stdout.decode('utf-8')# [0:]
+        # print("\nraw output:\n------\n", output)
+        self.accumulatePlan(partial_plan)
+        ## Publish Plan
+        if(self.plan):
+            plan = json.dumps(self.plan)
+            self.plan_pub.publish(self.plan)
+            self.rate.sleep()
+
+    def accumulatePlan(self, part_plan):
+        """
+        
+        """
+        for action in part_plan.splitlines()[:-1]:
+            if not action in self.plan:
+                self.plan.append(action.split()) 
+        print(self.plan)
+########################################################
+"""
+path_ = "/home/belal/git/decision_making_pacbot/conceptual_model/"
+pattern_ = "complex"
+ph_ = ProblemHandler(path_, pattern_)
+self.plan =
+[
+    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
+    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
+    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
+    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)']
+]
+"""
