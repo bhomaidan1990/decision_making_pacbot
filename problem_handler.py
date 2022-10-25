@@ -27,38 +27,23 @@ class ProblemHandler:
         self.pattern = pattern
         self.pattern_dict = {
             "simple" : {
-                "white_cube"   : [["wc1", "wc2"], 
-[]],
-                "red_cube"     : [["rc1", "rc2"], 
-[]],
-                "yellow_cube"  : [["yc1"], 
-[]],
-                "yellow_brick" : [["yb1"], 
-[]],
-                "blue_brick"   : [["bb1"], 
-[]],
-                "red_brick"    : [["rb1"], 
-[]]
+                "white_cube"   : [["wc1", "wc2"], []],
+                "red_cube"     : [["rc1", "rc2"], []],
+                "yellow_cube"  : [["yc1"], []],
+                "yellow_brick" : [["yb1"], []],
+                "blue_brick"   : [["bb1"], []],
+                "red_brick"    : [["rb1"], []]
             },
             "complex": {
-                "white_cube"   : [["wc1", "wc2", "wc3", "wc4"], 
-[]],
-                "red_cube"     : [["rc1", "rc2", "rc3", "rc4"], 
-[]],
-                "yellow_cube"  : [["yc1"], 
-[]],
-                "blue_cube"    : [["bc1", "bc2"], 
-[]],
-                "light_cube"   : [["lc1", "lc2"], 
-[]],
-                "olive_cube"   : [["oc1", "oc2"], 
-[]],
-                "yellow_brick" : [["yb1", "yb2", "yb3"], 
-[]],
-                "blue_brick"   : [["bb1", "bb2"], 
-[]],
-                "red_brick"    : [["rb1"], 
-[]]
+                "white_cube"   : [["wc1", "wc2", "wc3", "wc4"], []],
+                "red_cube"     : [["rc1", "rc2", "rc3", "rc4"], []],
+                "yellow_cube"  : [["yc1"], []],
+                "blue_cube"    : [["bc1", "bc2"], []],
+                "light_cube"   : [["lc1", "lc2"], []],
+                "olive_cube"   : [["oc1", "oc2"], []],
+                "yellow_brick" : [["yb1", "yb2", "yb3"], []],
+                "blue_brick"   : [["bb1", "bb2"], []],
+                "red_brick"    : [["rb1"], []]
             }
         }
         self.level_counter = 0
