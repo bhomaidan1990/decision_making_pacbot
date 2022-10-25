@@ -445,7 +445,7 @@ class ProblemHandler:
         for action in part_plan.splitlines()[:-1]:
             if not action in self.plan:
                 self.plan.append(action.split()) 
-        print(self.plan)
+        # print(self.plan)
 ########################################################
 """
 path_ = "/home/belal/git/decision_making_pacbot/conceptual_model/"
