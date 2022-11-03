@@ -13,18 +13,24 @@ import rospy
 from std_msgs.msg import String
 import json
 import subprocess
-
+import sys
 ##========================
 ## Problem Handler Class |
 ##========================
 
 class ProblemHandler:
-    def __init__(self, path, pattern):
+    def __init__(self, path, pattern="complex"):
         """
         
         """
-        self.path = path
+        if(path[-1]=='/'):
+            self.path = path
+        else:
+            self.path = path + '/'
         self.pattern = pattern
+        """
+        TODO: to load this pattern once dynamically from external json file.
+        """
         self.pattern_dict = {
             "simple" : {
                 "white_cube"   : [["wc1", "wc2"], []],
@@ -340,13 +346,21 @@ class ProblemHandler:
             # print("\nlevels\n-----\n", self.levels)
             self.createAndSolveProblem()
 
+    def updatePattern(self, data):
+        """
+        
+        """
+        if(self.pattern != data.data):
+            self.pattern = data.data
+
     def getState(self):
         """
         
         """
         rospy.init_node('problem_formulator', anonymous=True)
         self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
-        self.rate = rospy.Rate(10) # 10hz
+        self.rate = rospy.Rate(1) # 1hz
+        rospy.Subscriber('pattern', String, self.updatePattern)
         rospy.Subscriber('lego_map', String, self.updateState)
         rospy.sleep(1)
         rospy.spin()
@@ -384,7 +398,7 @@ class ProblemHandler:
         ---
         @return: None.
         """
-        with open(self.path + "problem.pddl", "w") as pddl_file:
+        with open(self.path + "model/problem.pddl", "w") as pddl_file:
             pddl_file.write(self.problem)
 
     def generatePDDLProblem(self):
@@ -419,84 +433,101 @@ class ProblemHandler:
         """
         
         """
-        domain_path  = self.path + "domain.pddl"
-        problem_path = self.path + "problem.pddl"
+        domain_path  = self.path + "model/domain.pddl"
+        problem_path = self.path + "model/problem.pddl"
         planner_path = self.path + "downward/fast-downward.py"
         search_options = "lama-first"
-        plan_path    = self.path +"plan.txt"
+        plan_path    = self.path +"model/plan.txt"
         ## Call Planner
         cmd = ['python3', planner_path, "--alias", search_options, "--plan-file", plan_path, domain_path, problem_path]
         cmd2 = ['cat', plan_path]
-        result  = subprocess.run(cmd, shell=False, stdout=subprocess.PIPE)
+        subprocess.run(cmd, shell=False, stdout=subprocess.PIPE)
         result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
         partial_plan = result2.stdout.decode('utf-8')# [0:]
         # print("\nraw output:\n------\n", output)
         self.accumulatePlan(partial_plan)
         ## Publish Plan
+        cmd3 = ['rm', problem_path, plan_path]
         if(self.plan):
             plan = json.dumps(self.plan)
-            self.plan_pub.publish(self.plan)
+            self.plan_pub.publish(plan)
             self.rate.sleep()
-
+            # subprocess.run(cmd3, shell=False, stdout=subprocess.PIPE)
+            
     def accumulatePlan(self, part_plan):
         """
         
         """
         for action in part_plan.splitlines()[:-1]:
             if not action in self.plan:
-                self.plan.append(action.split()) 
-        # print(self.plan)
+                self.plan.append(action.split()[1:-1]) 
+        rospy.logwarn(self.plan)
 ########################################################
+
+if __name__ == "__main__":
+    try:
+        ph_ = ProblemHandler(sys.argv[1])
+
+    except rospy.ROSInterruptException:
+        pass
+
 """
-path_ = "/home/belal/git/decision_making_pacbot/conceptual_model/"
-pattern_ = "complex"
-ph_ = ProblemHandler(path_, pattern_)
 self.plan =
-[
-    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'bc1', 'p_09_04_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'lc1', 'p_09_15_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'oc1', 'p_08_17_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'rc1', 'p_09_10_00', 'platform)'], 
-    ['(pick_place_cube_robot', 'robot_arm', 'wc1', 'p_02_08_00', 'platform)'], 
-    ['(pick_place_cube_human', 'operator', 'yc1', 'p_10_12_00', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_human', 'operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform', 'platform)'], 
-    ['(pick_place_brick_robot', 'robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform', 'platform)']
-]
+    [
+        ['robot_arm', 'rc1', 'p_09_10_00'], 
+        ['robot_arm', 'wc1', 'p_09_08_00'], 
+        ['operator', 'yc1', 'p_09_12_00'], 
+        ['robot_arm', 'bb1', 'p_00_21_00', 'p_00_22_00', 'platform'], 
+        ['operator', 'rb1', 'p_02_21_00', 'p_02_22_00', 'platform'], 
+        ['robot_arm', 'yb1', 'p_08_12_00', 'p_08_13_00', 'platform']
+        ]
+
+self.plan =
+    [
+        ['robot_arm', 'bc1', 'p_09_04_00'], 
+        ['operator', 'lc1', 'p_09_15_00'], 
+        ['robot_arm', 'oc1', 'p_08_17_00'], 
+        ['robot_arm', 'rc1', 'p_09_10_00'], 
+        ['robot_arm', 'wc1', 'p_10_07_00'], 
+        ['operator', 'yc1', 'p_10_12_00'], 
+        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
+        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
+        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
+        ['robot_arm', 'bc1', 'p_09_04_00'], 
+        ['operator', 'lc1', 'p_09_15_00'], 
+        ['robot_arm', 'oc1', 'p_08_17_00'], 
+        ['robot_arm', 'rc1', 'p_09_10_00'], 
+        ['robot_arm', 'wc1', 'p_10_07_00'], 
+        ['operator', 'yc1', 'p_10_12_00'], 
+        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
+        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
+        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
+        ['robot_arm', 'bc1', 'p_09_04_00'], 
+        ['operator', 'lc1', 'p_09_15_00'], 
+        ['robot_arm', 'oc1', 'p_08_17_00'], 
+        ['robot_arm', 'rc1', 'p_09_10_00'], 
+        ['robot_arm', 'wc1', 'p_10_07_00'], 
+        ['operator', 'yc1', 'p_10_12_00'], 
+        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
+        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
+        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
+        ['robot_arm', 'bc1', 'p_09_04_00'], 
+        ['operator', 'lc1', 'p_09_15_00'], 
+        ['robot_arm', 'oc1', 'p_08_17_00'], 
+        ['robot_arm', 'rc1', 'p_09_10_00'], 
+        ['robot_arm', 'wc1', 'p_10_07_00'], 
+        ['operator', 'yc1', 'p_10_12_00'], 
+        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
+        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
+        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
+        ['robot_arm', 'bc1', 'p_09_04_00'], 
+        ['operator', 'lc1', 'p_09_15_00'], 
+        ['robot_arm', 'oc1', 'p_08_17_00'], 
+        ['robot_arm', 'rc1', 'p_09_10_00'], 
+        ['robot_arm', 'wc1', 'p_10_07_00'], 
+        ['operator', 'yc1', 'p_10_12_00'], 
+        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
+        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
+        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform']
+    ]
 """

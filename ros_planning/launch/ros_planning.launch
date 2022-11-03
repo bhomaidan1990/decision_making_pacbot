@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<launch>
+
+   <arg name="path" value="$(find ros_planning)/" doc="The Path"/>
+
+   <node 
+      pkg="ros_planning" 
+      type="ros_plan.py"
+      name="ros_planning_server"
+      args="$(arg path)"
+      cwd="node"
+   />
+
+</launch>
