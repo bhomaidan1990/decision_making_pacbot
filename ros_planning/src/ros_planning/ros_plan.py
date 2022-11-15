@@ -66,13 +66,6 @@ class ProblemHandler:
             "bb" : "blue_brick",
             "rb" : "red_brick"
         }
-        self.levels = {
-            0 : {},
-            1 : {},
-            2 : {},
-            3 : {},
-            4 : {}
-        }
         self.new_state = False
         self.old_state = ""
         self.getState()
@@ -255,7 +248,7 @@ class ProblemHandler:
                         goal_state.insert(-1, "    ( cube_at {} {} )".format(self.pattern_dict[self.pattern][color_index][0][0], self.pattern_dict[self.pattern][color_index][1][0]) + "\n")
                     else:
                         ## permutations 
-                        goal_state.insert(-1, "    "+self.orBlockGenerator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1]))
+                        goal_state.insert(-1, "    "+self.or_block_generator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1]))
 
                 ## Brick
                 elif(color_index[-5:]=="brick"):
@@ -263,7 +256,7 @@ class ProblemHandler:
                         goal_state.insert(-1, "    ( brick_at {} {} {} )".format(self.pattern_dict[self.pattern][color_index][0][0], self.pattern_dict[self.pattern][color_index][1][0][0],  self.pattern_dict[self.pattern][color_index][1][0][1]) + "\n")
                     else:
                         ## permutations 
-                        goal_state.insert(-1, "    "+self.orBlockGenerator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1], typ="brick"))
+                        goal_state.insert(-1, "    "+self.or_block_generator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1], typ="brick"))
 
         goal_state = ' '.join(goal_state)
         return goal_state
@@ -324,23 +317,26 @@ class ProblemHandler:
         """
         
         """
-        lego_map = json.loads(data.data)
-        if(lego_map != self.old_state):
-            self.old_state = lego_map
+        model = json.loads(data.data)
+        if(model != self.old_state):
+            self.old_state = model
 
-            for lego in lego_map:
+            for pos in model:
                 ## Cube
-                if(lego[1]=='c'):
-                    pos = lego_map[lego][0]
-                    z = int(lego_map[lego][1]) -1
-                    self.levels[z][self.predicates_map[lego[:2]]] = [pos+"_"+f"{z:02}"]
+                if(1): # NonEmpty pos dict
+                    # pos = lego_map[lego][0]
+                    # z = int(lego_map[lego][1]) -1
+                    # pos_xx_yy_zz = pos+"_"+f"{z:02}"
+                    # self.levels[z][self.predicates_map[lego[:2]]] = []
+                    pass
 
                 ## Brick
                 else:
-                    pos1 = lego_map[lego][0]
-                    pos2 = lego_map[lego][1]
-                    z = int(lego_map[lego][2]) -1
-                    self.levels[z][self.predicates_map[lego[:2]]] = [pos1+"_"+f"{z:02}", pos2+"_"+f"{z:02}"]
+                    # pos = lego_map[lego][0]
+                    # z = int(lego_map[lego][1]) -1
+                    # pos_xx_yy_zz = pos+"_"+f"{z:02}"
+                    # self.levels[z][self.predicates_map[lego[:2]]] = [pos1+"_"+f"{z:02}", pos2+"_"+f"{z:02}"]
+                    pass
 
             self.new_state = True
             # print("\nlevels\n-----\n", self.levels)
@@ -361,7 +357,7 @@ class ProblemHandler:
         self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
         self.rate = rospy.Rate(1) # 1hz
         rospy.Subscriber('pattern', String, self.updatePattern)
-        rospy.Subscriber('lego_map', String, self.updateState)
+        rospy.Subscriber('model', String, self.updateState)
         rospy.sleep(1)
         rospy.spin()
 
@@ -374,13 +370,44 @@ class ProblemHandler:
         ---
         @return: None.
         """
-        if(bool(self.levels[self.level_counter])):
-            for lego_type in self.levels[self.level_counter]:
-                if(lego_type[-4:]=="cube"):
-                    for pos in self.levels[self.level_counter][lego_type]:
-                        self.pattern_dict[self.pattern][lego_type][1].append(pos)
-                else:
-                    self.pattern_dict[self.pattern][lego_type][1].append(self.levels[self.level_counter][lego_type])
+        levels = {
+            0 : {
+                "white_cube"   : ["p_02_08_0", "p_05_11_0"],
+                "red_cube"     : ["p_02_09_0", "p_06_13_0"],
+                "yellow_cube"  : ["p_05_14_0"],
+                "yellow_brick" : ["p_03_11_0", "p_04_11_0"],
+                "blue_brick"   : ["p_02_10_0", "p_02_11_0"],
+                "red_brick"    : ["p_05_12_0", "p_05_13_0"]
+            },
+            1 : {
+                "white_cube"   : ["p_06_13_1"],
+                "light_cube"   : ["p_02_09_1"],
+                "olive_cube"   : ["p_05_12_1"],
+                "yellow_brick" : ["p_05_13_1", "p_05_14_1"],
+                "blue_brick"   : ["p_02_10_1", "p_02_11_1"]
+            },
+            2 : {
+                "white_cube"   : ["p_02_09_2"],
+                "blue_cube"    : ["p_05_13_2"],
+                "light_cube"   : ["p_05_12_2"],
+                "yellow_brick" : ["p_02_10_2", "p_02_11_2"]
+            },
+            3 : {
+                "red_cube"     : ["p_05_13_3"],
+                "blue_cube"    : ["p_02_10_3"],
+                "olive_cube"   : ["p_02_11_3"]
+            },
+            4 : {
+                "red_cube"     : ["p_02_10_4"]
+            }
+        }
+
+        for lego_type in levels[self.level_counter]:
+            if(lego_type[-4:]=="cube"):
+                for pos in levels[self.level_counter][lego_type]:
+                    self.pattern_dict[self.pattern][lego_type][1].append(pos)
+            else:
+                self.pattern_dict[self.pattern][lego_type][1].append(levels[self.level_counter][lego_type])
         
         if(self.pattern=="simple"):
             self.max_level = True
@@ -388,6 +415,7 @@ class ProblemHandler:
             self.level_counter += 1
             if(self.level_counter==5):
                 self.max_level = True
+
 
     def writePDDLProblem(self):
         """
@@ -470,64 +498,3 @@ if __name__ == "__main__":
 
     except rospy.ROSInterruptException:
         pass
-
-"""
-self.plan =
-    [
-        ['robot_arm', 'rc1', 'p_09_10_00'], 
-        ['robot_arm', 'wc1', 'p_09_08_00'], 
-        ['operator', 'yc1', 'p_09_12_00'], 
-        ['robot_arm', 'bb1', 'p_00_21_00', 'p_00_22_00', 'platform'], 
-        ['operator', 'rb1', 'p_02_21_00', 'p_02_22_00', 'platform'], 
-        ['robot_arm', 'yb1', 'p_08_12_00', 'p_08_13_00', 'platform']
-        ]
-
-self.plan =
-    [
-        ['robot_arm', 'bc1', 'p_09_04_00'], 
-        ['operator', 'lc1', 'p_09_15_00'], 
-        ['robot_arm', 'oc1', 'p_08_17_00'], 
-        ['robot_arm', 'rc1', 'p_09_10_00'], 
-        ['robot_arm', 'wc1', 'p_10_07_00'], 
-        ['operator', 'yc1', 'p_10_12_00'], 
-        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
-        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
-        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
-        ['robot_arm', 'bc1', 'p_09_04_00'], 
-        ['operator', 'lc1', 'p_09_15_00'], 
-        ['robot_arm', 'oc1', 'p_08_17_00'], 
-        ['robot_arm', 'rc1', 'p_09_10_00'], 
-        ['robot_arm', 'wc1', 'p_10_07_00'], 
-        ['operator', 'yc1', 'p_10_12_00'], 
-        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
-        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
-        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
-        ['robot_arm', 'bc1', 'p_09_04_00'], 
-        ['operator', 'lc1', 'p_09_15_00'], 
-        ['robot_arm', 'oc1', 'p_08_17_00'], 
-        ['robot_arm', 'rc1', 'p_09_10_00'], 
-        ['robot_arm', 'wc1', 'p_10_07_00'], 
-        ['operator', 'yc1', 'p_10_12_00'], 
-        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
-        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
-        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
-        ['robot_arm', 'bc1', 'p_09_04_00'], 
-        ['operator', 'lc1', 'p_09_15_00'], 
-        ['robot_arm', 'oc1', 'p_08_17_00'], 
-        ['robot_arm', 'rc1', 'p_09_10_00'], 
-        ['robot_arm', 'wc1', 'p_10_07_00'], 
-        ['operator', 'yc1', 'p_10_12_00'], 
-        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
-        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
-        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform'], 
-        ['robot_arm', 'bc1', 'p_09_04_00'], 
-        ['operator', 'lc1', 'p_09_15_00'], 
-        ['robot_arm', 'oc1', 'p_08_17_00'], 
-        ['robot_arm', 'rc1', 'p_09_10_00'], 
-        ['robot_arm', 'wc1', 'p_10_07_00'], 
-        ['operator', 'yc1', 'p_10_12_00'], 
-        ['robot_arm', 'bb1', 'p_08_04_00', 'p_08_05_00', 'platform'], 
-        ['operator', 'rb1', 'p_08_09_00', 'p_08_10_00', 'platform'], 
-        ['robot_arm', 'yb1', 'p_09_12_00', 'p_09_13_00', 'platform']
-    ]
-"""
