@@ -320,7 +320,12 @@ class ProblemHandler:
         model = json.loads(data.data)
         if(model != self.old_state):
             self.old_state = model
-
+            """
+            1. loop npn-empty model positions.
+            2. any position in levels move the lev: {"type" : [list]} to temp.
+            3. move back temps that ar enot in model
+            4. start planing ;) 
+            """
             for pos in model:
                 ## Cube
                 if(1): # NonEmpty pos dict
