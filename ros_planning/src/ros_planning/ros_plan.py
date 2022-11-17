@@ -422,7 +422,7 @@ class ProblemHandler:
         """
         rospy.init_node('problem_formulator', anonymous=True)
         self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
-        self.rate = rospy.Rate(1) # 1hz
+        self.rate = rospy.Rate(10) # 1hz
         rospy.Subscriber('pattern', String, self.updatePattern)
         rospy.Subscriber('model', String, self.updateState)
         rospy.sleep(1)
