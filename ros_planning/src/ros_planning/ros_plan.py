@@ -19,7 +19,7 @@ import sys
 ##========================
 
 class ProblemHandler:
-    def __init__(self, path, pattern="complex"):
+    def __init__(self, path, pattern):
         """
         
         """
@@ -28,6 +28,8 @@ class ProblemHandler:
         else:
             self.path = path + '/'
         self.pattern = pattern
+        rospy.logwarn(pattern)
+
         self.levels = {
             0 : {
                 "white_cube"   : ["p_02_08_0", "p_05_11_0"],
@@ -116,6 +118,7 @@ class ProblemHandler:
         }
         self.level_counter = 0
         self.max_level = False
+        self.planning_level = 0
         self.problem = None
         self.predicates_map = {
             "wc" : "white_cube",
@@ -308,7 +311,7 @@ class ProblemHandler:
                         goal_state.insert(-1, "    ( cube_at {} {} )".format(self.pattern_dict[self.pattern][color_index][0][0], self.pattern_dict[self.pattern][color_index][1][0]) + "\n")
                     else:
                         ## permutations 
-                        goal_state.insert(-1, "    "+self.or_block_generator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1]))
+                        goal_state.insert(-1, "    "+self.orBlockGenerator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1]))
 
                 ## Brick
                 elif(color_index[-5:]=="brick"):
@@ -316,7 +319,7 @@ class ProblemHandler:
                         goal_state.insert(-1, "    ( brick_at {} {} {} )".format(self.pattern_dict[self.pattern][color_index][0][0], self.pattern_dict[self.pattern][color_index][1][0][0],  self.pattern_dict[self.pattern][color_index][1][0][1]) + "\n")
                     else:
                         ## permutations 
-                        goal_state.insert(-1, "    "+self.or_block_generator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1], typ="brick"))
+                        goal_state.insert(-1, "    "+self.orBlockGenerator(self.pattern_dict[self.pattern][color_index][0], self.pattern_dict[self.pattern][color_index][1], typ="brick"))
 
         goal_state = ' '.join(goal_state)
         return goal_state
@@ -381,6 +384,7 @@ class ProblemHandler:
         """
         model = { "p_02_08": {"1": " b"}, "p_02_09": {"1": "w", "2": "r"}, "p_07_14": {}}
         """
+        rospy.logwarn("New Model\n")
         if(model != self.old_state):
             self.old_state = model
             """
@@ -392,6 +396,8 @@ class ProblemHandler:
             for pos in model:
                 if(bool(model[pos])):
                     for z in model[pos]:
+                        if(int(z)>self.planning_level):
+                            self.planning_level = int(z)
                         pos_z = pos+str(z)
                         for level in self.levels:
                             for object in self.levels[level]:
@@ -406,15 +412,9 @@ class ProblemHandler:
                         if((not (z in model[pos])) and (not (int(z) in model[pos]))):
                             self.tmp_levels[level][object].remove(pos_z)
                             self.levels[level][object].append(pos_z)
-
+            rospy.logwarn("New Plan Request\n")
+            self.level_counter = 0
             self.createAndSolveProblem()
-
-    def updatePattern(self, data):
-        """
-        
-        """
-        if(self.pattern != data.data):
-            self.pattern = data.data
 
     def getState(self):
         """
@@ -422,8 +422,7 @@ class ProblemHandler:
         """
         rospy.init_node('problem_formulator', anonymous=True)
         self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
-        self.rate = rospy.Rate(10) # 1hz
-        rospy.Subscriber('pattern', String, self.updatePattern)
+        self.rate = rospy.Rate(10) # 10hz
         rospy.Subscriber('model', String, self.updateState)
         rospy.sleep(1)
         rospy.spin()
@@ -437,7 +436,7 @@ class ProblemHandler:
         ---
         @return: None.
         """
-        
+        rospy.logwarn("Planning for Level: "+str(self.level_counter))
         for lego_type in self.levels[self.level_counter]:
             if(lego_type[-4:]=="cube"):
                 for pos in self.levels[self.level_counter][lego_type]:
@@ -488,7 +487,7 @@ class ProblemHandler:
         """
         self.plan = []
         ## Loop all levels
-        while(not self.max_level):
+        while((not self.max_level) and (self.level_counter<self.planning_level)):
             self.generatePDDLProblem()
             self.writePDDLProblem()
             self.callPlanner()
@@ -523,17 +522,16 @@ class ProblemHandler:
         
         """
         for action in part_plan.splitlines()[:-1]:
-            if not action in self.plan:
-                self.plan.append(action.split()[1:-1]) 
+            splitted_action = action.split()[1:-1]
+
+            if (not splitted_action in self.plan):
+                self.plan.append(splitted_action)
         rospy.logwarn(self.plan)
 ########################################################
 
 if __name__ == "__main__":
     try:
-        if(len(sys.argv) == 2):
-            ph_ = ProblemHandler(sys.argv[1])
-        if(len() == 3):
-            ph_ = ProblemHandler(sys.argv[1], sys.argv[2])
+        ph_ = ProblemHandler(sys.argv[1], sys.argv[2])
 
     except rospy.ROSInterruptException:
         pass
