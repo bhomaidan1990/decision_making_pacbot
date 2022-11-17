@@ -28,6 +28,68 @@ class ProblemHandler:
         else:
             self.path = path + '/'
         self.pattern = pattern
+        self.levels = {
+            0 : {
+                "white_cube"   : ["p_02_08_0", "p_05_11_0"],
+                "red_cube"     : ["p_02_09_0", "p_06_13_0"],
+                "yellow_cube"  : ["p_05_14_0"],
+                "yellow_brick" : ["p_03_11_0", "p_04_11_0"],
+                "blue_brick"   : ["p_02_10_0", "p_02_11_0"],
+                "red_brick"    : ["p_05_12_0", "p_05_13_0"]
+            },
+            1 : {
+                "white_cube"   : ["p_06_13_1"],
+                "light_cube"   : ["p_02_09_1"],
+                "olive_cube"   : ["p_05_12_1"],
+                "yellow_brick" : ["p_05_13_1", "p_05_14_1"],
+                "blue_brick"   : ["p_02_10_1", "p_02_11_1"]
+            },
+            2 : {
+                "white_cube"   : ["p_02_09_2"],
+                "blue_cube"    : ["p_05_13_2"],
+                "light_cube"   : ["p_05_12_2"],
+                "yellow_brick" : ["p_02_10_2", "p_02_11_2"]
+            },
+            3 : {
+                "red_cube"     : ["p_05_13_3"],
+                "blue_cube"    : ["p_02_10_3"],
+                "olive_cube"   : ["p_02_11_3"]
+            },
+            4 : {
+                "red_cube"     : ["p_02_10_4"]
+            }
+        }
+        self.tmp_levels = {
+            0 : {
+                "white_cube"   : [],
+                "red_cube"     : [],
+                "yellow_cube"  : [],
+                "yellow_brick" : [],
+                "blue_brick"   : [],
+                "red_brick"    : []
+            },
+            1 : {
+                "white_cube"   : [],
+                "light_cube"   : [],
+                "olive_cube"   : [],
+                "yellow_brick" : [],
+                "blue_brick"   : []
+            },
+            2 : {
+                "white_cube"   : [],
+                "blue_cube"    : [],
+                "light_cube"   : [],
+                "yellow_brick" : []
+            },
+            3 : {
+                "red_cube"     : [],
+                "blue_cube"    : [],
+                "olive_cube"   : []
+            },
+            4 : {
+                "red_cube"     : []
+            }
+        }
         """
         TODO: to load this pattern once dynamically from external json file.
         """
@@ -66,7 +128,6 @@ class ProblemHandler:
             "bb" : "blue_brick",
             "rb" : "red_brick"
         }
-        self.new_state = False
         self.old_state = ""
         self.getState()
         
@@ -112,7 +173,6 @@ class ProblemHandler:
                     counter += 1
                 objects.insert(-1, "    - " + lego_type + "\n")
                 
-
             ## Brick
             elif(lego_type[-5:]=="brick"):
                 ## Pos
@@ -310,41 +370,43 @@ class ProblemHandler:
                         if pos in self.pattern_dict[self.pattern][color_index][1]:
                             self.pattern_dict[self.pattern][color_index][1].remove(pos)
 
-        except Exception as e:
-            print(e)
+        except rospy.ROSException as e:
+            rospy.logerr(e)
 
     def updateState(self, data):
         """
         
         """
         model = json.loads(data.data)
+        """
+        model = { "p_02_08": {"1": " b"}, "p_02_09": {"1": "w", "2": "r"}, "p_07_14": {}}
+        """
         if(model != self.old_state):
             self.old_state = model
             """
-            1. loop npn-empty model positions.
-            2. any position in levels move the lev: {"type" : [list]} to temp.
-            3. move back temps that ar enot in model
+            1. loop non-empty model positions.
+            2. any position from model in levels move the lev: {"type" : [list]} to temp.
+            3. move back temps that are not in model
             4. start planing ;) 
             """
             for pos in model:
-                ## Cube
-                if(1): # NonEmpty pos dict
-                    # pos = lego_map[lego][0]
-                    # z = int(lego_map[lego][1]) -1
-                    # pos_xx_yy_zz = pos+"_"+f"{z:02}"
-                    # self.levels[z][self.predicates_map[lego[:2]]] = []
-                    pass
+                if(bool(model[pos])):
+                    for z in model[pos]:
+                        pos_z = pos+str(z)
+                        for level in self.levels:
+                            for object in self.levels[level]:
+                                if(pos_z in self.levels[level][object]):
+                                    self.levels[level][object].remove(pos_z)
+                                    self.tmp_levels[level][object].append(pos_z)
+            for level in self.tmp_levels:
+                for object in self.tmp_levels[level]:
+                    for pos_z in self.tmp_levels[level][object]:
+                        pos = pos_z[:-2]
+                        z = pos_z[-1]
+                        if((not (z in model[pos])) and (not (int(z) in model[pos]))):
+                            self.tmp_levels[level][object].remove(pos_z)
+                            self.levels[level][object].append(pos_z)
 
-                ## Brick
-                else:
-                    # pos = lego_map[lego][0]
-                    # z = int(lego_map[lego][1]) -1
-                    # pos_xx_yy_zz = pos+"_"+f"{z:02}"
-                    # self.levels[z][self.predicates_map[lego[:2]]] = [pos1+"_"+f"{z:02}", pos2+"_"+f"{z:02}"]
-                    pass
-
-            self.new_state = True
-            # print("\nlevels\n-----\n", self.levels)
             self.createAndSolveProblem()
 
     def updatePattern(self, data):
@@ -375,44 +437,13 @@ class ProblemHandler:
         ---
         @return: None.
         """
-        levels = {
-            0 : {
-                "white_cube"   : ["p_02_08_0", "p_05_11_0"],
-                "red_cube"     : ["p_02_09_0", "p_06_13_0"],
-                "yellow_cube"  : ["p_05_14_0"],
-                "yellow_brick" : ["p_03_11_0", "p_04_11_0"],
-                "blue_brick"   : ["p_02_10_0", "p_02_11_0"],
-                "red_brick"    : ["p_05_12_0", "p_05_13_0"]
-            },
-            1 : {
-                "white_cube"   : ["p_06_13_1"],
-                "light_cube"   : ["p_02_09_1"],
-                "olive_cube"   : ["p_05_12_1"],
-                "yellow_brick" : ["p_05_13_1", "p_05_14_1"],
-                "blue_brick"   : ["p_02_10_1", "p_02_11_1"]
-            },
-            2 : {
-                "white_cube"   : ["p_02_09_2"],
-                "blue_cube"    : ["p_05_13_2"],
-                "light_cube"   : ["p_05_12_2"],
-                "yellow_brick" : ["p_02_10_2", "p_02_11_2"]
-            },
-            3 : {
-                "red_cube"     : ["p_05_13_3"],
-                "blue_cube"    : ["p_02_10_3"],
-                "olive_cube"   : ["p_02_11_3"]
-            },
-            4 : {
-                "red_cube"     : ["p_02_10_4"]
-            }
-        }
-
-        for lego_type in levels[self.level_counter]:
+        
+        for lego_type in self.levels[self.level_counter]:
             if(lego_type[-4:]=="cube"):
-                for pos in levels[self.level_counter][lego_type]:
+                for pos in self.levels[self.level_counter][lego_type]:
                     self.pattern_dict[self.pattern][lego_type][1].append(pos)
             else:
-                self.pattern_dict[self.pattern][lego_type][1].append(levels[self.level_counter][lego_type])
+                self.pattern_dict[self.pattern][lego_type][1].append(self.levels[self.level_counter][lego_type])
         
         if(self.pattern=="simple"):
             self.max_level = True
