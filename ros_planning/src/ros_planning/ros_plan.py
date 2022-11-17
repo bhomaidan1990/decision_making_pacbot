@@ -530,7 +530,10 @@ class ProblemHandler:
 
 if __name__ == "__main__":
     try:
-        ph_ = ProblemHandler(sys.argv[1])
+        if(len(sys.argv) == 2):
+            ph_ = ProblemHandler(sys.argv[1])
+        if(len() == 3):
+            ph_ = ProblemHandler(sys.argv[1], sys.argv[2])
 
     except rospy.ROSInterruptException:
         pass
