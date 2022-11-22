@@ -118,7 +118,7 @@ class ProblemHandler:
         }
         self.level_counter = 0
         self.max_level = False
-        self.planning_level = 0
+        self.planning_level = 1
         self.problem = None
         self.predicates_map = {
             "wc" : "white_cube",
@@ -163,6 +163,7 @@ class ProblemHandler:
                 objects.insert(-1, "    - " + typ + "\n")
         
         ## Dynamic Objects
+        rospy.logwarn(self.pattern_dict[self.pattern])
         for lego_type in self.pattern_dict[self.pattern]:
             ## Cube
             if(lego_type[-4:]=="cube"):
@@ -288,7 +289,10 @@ class ProblemHandler:
                      and_block.insert(-1, "                ( brick_at {} {} {} )\n".format(blk_set[idx], pos[0], pos[1]))
                 and_block = ' '.join(and_block)
                 or_block.insert(-1, "    "+and_block)
-        or_block = ' '.join(or_block)
+        if(or_block != ["    (or\n","\n","    )\n"]):
+            or_block = ' '.join(or_block)
+        else:
+            or_block = ''
         return or_block
 
     def goalGenerator(self):
@@ -333,6 +337,7 @@ class ProblemHandler:
         ---
         @return: None. {problem, string, problem in PDDL problem format}.
         """
+        self.problem = None
         ## Base
         if(self.pattern=="complex"):
             problem = ["(define (problem complex)", "\n","(:domain lego)","\n",")"]
@@ -384,8 +389,8 @@ class ProblemHandler:
         """
         model = { "p_02_08": {"1": " b"}, "p_02_09": {"1": "w", "2": "r"}, "p_07_14": {}}
         """
-        rospy.logwarn("New Model\n")
         if(model != self.old_state):
+            rospy.logwarn("New Model\n")
             self.old_state = model
             """
             1. loop non-empty model positions.
@@ -440,9 +445,11 @@ class ProblemHandler:
         for lego_type in self.levels[self.level_counter]:
             if(lego_type[-4:]=="cube"):
                 for pos in self.levels[self.level_counter][lego_type]:
-                    self.pattern_dict[self.pattern][lego_type][1].append(pos)
+                    if(not (pos in self.pattern_dict[self.pattern][lego_type][1])):
+                        self.pattern_dict[self.pattern][lego_type][1].append(pos)
             else:
-                self.pattern_dict[self.pattern][lego_type][1].append(self.levels[self.level_counter][lego_type])
+                if(not (self.levels[self.level_counter][lego_type] in self.pattern_dict[self.pattern][lego_type][1])):
+                    self.pattern_dict[self.pattern][lego_type][1].append(self.levels[self.level_counter][lego_type])
         
         if(self.pattern=="simple"):
             self.max_level = True
@@ -487,6 +494,8 @@ class ProblemHandler:
         """
         self.plan = []
         ## Loop all levels
+        rospy.logwarn(str(self.level_counter))
+        rospy.logwarn(str(self.planning_level))
         while((not self.max_level) and (self.level_counter<self.planning_level)):
             self.generatePDDLProblem()
             self.writePDDLProblem()
