@@ -14,6 +14,7 @@ import json
 import subprocess
 import sys
 import time
+import threading
 ##========================
 ## Problem Handler Class |
 ##========================
@@ -29,6 +30,7 @@ class ProblemHandler:
             self.path = path + '/'
         self.pattern = pattern
         self.arm = arm
+        self._process_running = False
         self.levels = {
             0 : {
                 "white_cube"   : ["p_02_08_0", "p_05_11_0"],
@@ -155,7 +157,6 @@ class ProblemHandler:
         }
         self.old_state = ""
         self.getState()
-        self._process_running = False
         
     def objectsGenerator(self):
         """
@@ -535,14 +536,29 @@ class ProblemHandler:
         ## Loop all levels
         rospy.logwarn("Level Counter: "+str(self.level_counter))
         rospy.logwarn("Planning Level: "+str(self.planning_level))
-        tic = time.time()
+        self.tic = time.time()
         while((not self.max_level) and (self.level_counter<self.planning_level)):
             self.generatePDDLProblem()
             self.writePDDLProblem()
             self.callPlanner()
-            toc = time.time()
-            rospy.logwarn("Planning_time for Level {} is: {} seconds".format(self.level_counter-1, round(toc-tic, 3)))
-            tic = toc
+
+    def wait_process(self):
+        """
+        
+        """
+        while self.p.poll() is None:
+            rospy.logwarn("Planner is Sleeping...")
+            time.sleep(0.5)
+        self._process_running = False
+        plan_path    = self.path +"model/plan.txt"
+        cmd2 = ['cat', plan_path]
+        result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
+        partial_plan = result2.stdout.decode('utf-8')# [0:]
+        # print("\nraw output:\n------\n", output)
+        self.accumulatePlan(partial_plan)
+        self.toc = time.time()
+        rospy.logwarn("Planning_time for Level {} is: {} seconds".format(self.level_counter-1, round(self.toc- self.tic, 3)))
+        self.tic = self.toc
 
     def callPlanner(self):
         """
@@ -556,11 +572,19 @@ class ProblemHandler:
         ## Call Planner
         cmd = ['python3', planner_path, "--alias", search_options, "--plan-file", plan_path, domain_path, problem_path]
         cmd2 = ['cat', plan_path]
-        subprocess.run(cmd, shell=False, stdout=subprocess.PIPE)
-        result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
-        partial_plan = result2.stdout.decode('utf-8')# [0:]
-        # print("\nraw output:\n------\n", output)
-        self.accumulatePlan(partial_plan)
+        # subprocess.run(cmd, shell=False, stdout=subprocess.PIPE)
+        if(not self._process_running):
+            self.p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE)
+            self._process_running = True
+
+            threading.Thread(target=self.wait_process).start()
+            result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
+            partial_plan = result2.stdout.decode('utf-8')# [0:]
+            # print("\nraw output:\n------\n", output)
+            self.accumulatePlan(partial_plan)
+            self.toc = time.time()
+            rospy.logwarn("Planning_time for Level {} is: {} seconds".format(self.level_counter-1, round(self.toc- self.tic, 3)))
+            self.tic = self.toc
             
     def accumulatePlan(self, part_plan):
         """
