@@ -1,6 +1,5 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
-
 '''
 | author:
 | Belal HMEDAN, 
@@ -14,12 +13,13 @@ from std_msgs.msg import String
 import json
 import subprocess
 import sys
+import time
 ##========================
 ## Problem Handler Class |
 ##========================
 
 class ProblemHandler:
-    def __init__(self, path, pattern):
+    def __init__(self, path, pattern, arm):
         """
         
         """
@@ -28,8 +28,7 @@ class ProblemHandler:
         else:
             self.path = path + '/'
         self.pattern = pattern
-        rospy.logwarn(pattern)
-
+        self.arm = arm
         self.levels = {
             0 : {
                 "white_cube"   : ["p_02_08_0", "p_05_11_0"],
@@ -95,27 +94,50 @@ class ProblemHandler:
         """
         TODO: to load this pattern once dynamically from external json file.
         """
-        self.pattern_dict = {
-            "simple" : {
-                "white_cube"   : [["wc1", "wc2"], []],
-                "red_cube"     : [["rc1", "rc2"], []],
-                "yellow_cube"  : [["yc1"], []],
-                "yellow_brick" : [["yb1"], []],
-                "blue_brick"   : [["bb1"], []],
-                "red_brick"    : [["rb1"], []]
-            },
-            "complex": {
-                "white_cube"   : [["wc1", "wc2", "wc3", "wc4"], []],
-                "red_cube"     : [["rc1", "rc2", "rc3", "rc4"], []],
-                "yellow_cube"  : [["yc1"], []],
-                "blue_cube"    : [["bc1", "bc2"], []],
-                "light_cube"   : [["lc1", "lc2"], []],
-                "olive_cube"   : [["oc1", "oc2"], []],
-                "yellow_brick" : [["yb1", "yb2", "yb3"], []],
-                "blue_brick"   : [["bb1", "bb2"], []],
-                "red_brick"    : [["rb1"], []]
+        if(self.arm=="left"):
+            self.pattern_dict = {
+                "simple" : {
+                    "white_cube"   : [["wc2"], []],
+                    "red_cube"     : [["rc2"], []],
+                    "yellow_cube"  : [["yc1"], []],
+                    "yellow_brick" : [["yb1"], []],
+                    "blue_brick"   : [["bb1"], []],
+                    "red_brick"    : [["rb1"], []]
+                },
+                "complex": {
+                    "white_cube"   : [["wc2", "wc3", "wc4"], []],
+                    "red_cube"     : [["rc2", "rc3", "rc4"], []],
+                    "yellow_cube"  : [["yc1"], []],
+                    "blue_cube"    : [["bc2"], []],
+                    "light_cube"   : [["lc1", "lc2"], []],
+                    "olive_cube"   : [["oc2"], []],
+                    "yellow_brick" : [["yb2", "yb3"], []],
+                    "blue_brick"   : [["bb2"], []],
+                    "red_brick"    : [["rb1"], []]
+                }
             }
-        }
+        else:
+            self.pattern_dict = {
+                "simple" : {
+                    "white_cube"   : [["wc1"], []],
+                    "red_cube"     : [["rc1"], []],
+                    "yellow_cube"  : [["yc1"], []],
+                    "yellow_brick" : [["yb1"], []],
+                    "blue_brick"   : [["bb1"], []],
+                    "red_brick"    : [["rb1"], []]
+                },
+                "complex": {
+                    "white_cube"   : [["wc1", "wc3", "wc4"], []],
+                    "red_cube"     : [["rc1", "rc3", "rc4"], []],
+                    "yellow_cube"  : [["yc1"], []],
+                    "blue_cube"    : [["bc1"], []],
+                    "light_cube"   : [["lc1", "lc2"], []],
+                    "olive_cube"   : [["oc1"], []],
+                    "yellow_brick" : [["yb1", "yb3"], []],
+                    "blue_brick"   : [["bb1"], []],
+                    "red_brick"    : [["rb1"], []]
+                }
+            }
         self.level_counter = 0
         self.max_level = False
         self.planning_level = 1
@@ -133,6 +155,7 @@ class ProblemHandler:
         }
         self.old_state = ""
         self.getState()
+        self._process_running = False
         
     def objectsGenerator(self):
         """
@@ -163,7 +186,6 @@ class ProblemHandler:
                 objects.insert(-1, "    - " + typ + "\n")
         
         ## Dynamic Objects
-        rospy.logwarn(self.pattern_dict[self.pattern])
         for lego_type in self.pattern_dict[self.pattern]:
             ## Cube
             if(lego_type[-4:]=="cube"):
@@ -217,10 +239,16 @@ class ProblemHandler:
         ---
         @return: initial_state, string, initial_state in PDDL problem format.
         """
-        stock = {
-            "robot_arm" : ["wc1", "rc1", "bc1", "oc1", "yb1", "bb1"],
-            "operator"  : ["wc2", "wc3", "wc4", "rc2", "rc3", "rc4", "bc2", "oc2", "lc1", "lc2", "yc1", "yb2", "yb3", "bb2", "rb1"]
-        }
+        if(self.arm=="left"):
+            stock = {
+                "robot_arm" : ["wc2", "rc2", "bc2", "oc2", "yb2", "bb2"],
+                "operator"  : ["wc3", "wc4", "rc3", "rc4", "lc1", "lc2", "yc1", "yb3","rb1"]
+            }
+        else:
+            stock = {
+                "robot_arm" : ["wc1", "rc1", "bc1", "oc1", "yb1", "bb1"],
+                "operator"  : ["wc3", "wc4", "rc3", "rc4", "lc1", "lc2", "yc1", "yb3","rb1"]
+            }
         ## Base
         initial_state = ["(:init","\n",")\n"]      
         # print(self.pattern_dict[self.pattern])
@@ -401,8 +429,9 @@ class ProblemHandler:
             for pos in model:
                 if(bool(model[pos])):
                     for z in model[pos]:
-                        if(int(z)>self.planning_level):
-                            self.planning_level = int(z)
+                        rospy.logwarn("z: {}, planning_level: {}".format(int(z), self.planning_level))
+                        if((int(z) - self.planning_level == 0) and (self.planning_level<7)):
+                            self.planning_level += 1
                         pos_z = pos+str(z)
                         for level in self.levels:
                             for object in self.levels[level]:
@@ -420,6 +449,16 @@ class ProblemHandler:
             rospy.logwarn("New Plan Request\n")
             self.level_counter = 0
             self.createAndSolveProblem()
+        
+        ## Publish Plan
+        # cmd3 = ['rm', problem_path, plan_path]
+        if(self.plan):
+            plan = json.dumps(self.plan)
+            self.plan_pub.publish(plan)
+            self.rate.sleep()
+            # subprocess.run(cmd3, shell=False, stdout=subprocess.PIPE)
+        else:
+            rospy.logwarn("There is no Plan!\n")
 
     def getState(self):
         """
@@ -494,12 +533,16 @@ class ProblemHandler:
         """
         self.plan = []
         ## Loop all levels
-        rospy.logwarn(str(self.level_counter))
-        rospy.logwarn(str(self.planning_level))
+        rospy.logwarn("Level Counter: "+str(self.level_counter))
+        rospy.logwarn("Planning Level: "+str(self.planning_level))
+        tic = time.time()
         while((not self.max_level) and (self.level_counter<self.planning_level)):
             self.generatePDDLProblem()
             self.writePDDLProblem()
             self.callPlanner()
+            toc = time.time()
+            rospy.logwarn("Planning_time for Level {} is: {} seconds".format(self.level_counter-1, round(toc-tic, 3)))
+            tic = toc
 
     def callPlanner(self):
         """
@@ -518,13 +561,6 @@ class ProblemHandler:
         partial_plan = result2.stdout.decode('utf-8')# [0:]
         # print("\nraw output:\n------\n", output)
         self.accumulatePlan(partial_plan)
-        ## Publish Plan
-        cmd3 = ['rm', problem_path, plan_path]
-        if(self.plan):
-            plan = json.dumps(self.plan)
-            self.plan_pub.publish(plan)
-            self.rate.sleep()
-            # subprocess.run(cmd3, shell=False, stdout=subprocess.PIPE)
             
     def accumulatePlan(self, part_plan):
         """
@@ -540,7 +576,7 @@ class ProblemHandler:
 
 if __name__ == "__main__":
     try:
-        ph_ = ProblemHandler(sys.argv[1], sys.argv[2])
+        ph_ = ProblemHandler(sys.argv[1], sys.argv[2], sys.argv[3])
 
     except rospy.ROSInterruptException:
         pass

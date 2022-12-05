@@ -3,12 +3,13 @@
 
    <arg name="path" value="$(find ros_planning)/" doc="The Path"/>
    <arg name="pattern" default="complex" doc="The Pattern"/>
+   <arg name="arm" default="left" doc="Selected Robot Arm"/>
 
    <node 
       pkg="ros_planning"
       type="ros_plan.py"
       name="ros_planning_server"
-      args="$(arg path) $(arg pattern)"
+      args="$(arg path) $(arg pattern) $(arg arm)"
       cwd="node"
    />
 
