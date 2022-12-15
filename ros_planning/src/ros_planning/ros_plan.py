@@ -118,7 +118,7 @@ class ProblemHandler:
                     "red_brick"    : [["rb1"], []]
                 }
             }
-        else:
+        elif(self.arm=="right"):
             self.pattern_dict = {
                 "simple" : {
                     "white_cube"   : [["wc1"], []],
@@ -140,6 +140,9 @@ class ProblemHandler:
                     "red_brick"    : [["rb1"], []]
                 }
             }
+        else:
+            rospy.logerr("Robot Arm shoud be 'left' or 'right', and not {} ".format(self.arm))
+
         self.level_counter = 0
         self.max_level = False
         self.planning_level = 1
@@ -245,11 +248,13 @@ class ProblemHandler:
                 "robot_arm" : ["wc2", "rc2", "bc2", "oc2", "yb2", "bb2"],
                 "operator"  : ["wc3", "wc4", "rc3", "rc4", "lc1", "lc2", "yc1", "yb3","rb1"]
             }
-        else:
+        elif(self.arm=="right"):
             stock = {
                 "robot_arm" : ["wc1", "rc1", "bc1", "oc1", "yb1", "bb1"],
                 "operator"  : ["wc3", "wc4", "rc3", "rc4", "lc1", "lc2", "yc1", "yb3","rb1"]
             }
+        else:
+            rospy.logerr("Robot Arm shoud be 'left' or 'right', and not {} ".format(self.arm))
         ## Base
         initial_state = ["(:init","\n",")\n"]      
         # print(self.pattern_dict[self.pattern])
