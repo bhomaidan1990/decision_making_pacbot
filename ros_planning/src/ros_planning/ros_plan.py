@@ -31,6 +31,9 @@ class ProblemHandler:
         self.pattern = pattern
         self.arm = arm
         self._process_running = False
+        """
+        TODO: to load this pattern once dynamically from external json file.
+        """
         self.levels = {
             0 : {
                 "white_cube"   : ["p_02_08_0", "p_05_11_0"],
@@ -159,6 +162,12 @@ class ProblemHandler:
             "rb" : "red_brick"
         }
         self.old_state = ""
+        self.domain_path = self.path + "model/domain.pddl"
+        self.problem_path = self.path + "model/problem.pddl"
+        self.planner_path = self.path + "downward/fast-downward.py"
+        self.plan_path = self.path +"model/plan.txt"
+        cmd3 = ['rm', self.problem_path, self.plan_path]
+        subprocess.run(cmd3, shell=False, stdout=subprocess.PIPE)
         self.getState()
         
     def objectsGenerator(self):
@@ -457,7 +466,7 @@ class ProblemHandler:
             self.createAndSolveProblem()
         
         ## Publish Plan
-        # cmd3 = ['rm', problem_path, plan_path]
+        # cmd3 = ['rm', self.problem_path, self.plan_path]
         if(self.plan):
             plan = json.dumps(self.plan)
             self.plan_pub.publish(plan)
@@ -513,7 +522,7 @@ class ProblemHandler:
         ---
         @return: None.
         """
-        with open(self.path + "model/problem.pddl", "w") as pddl_file:
+        with open(self.problem_path, "w") as pddl_file:
             pddl_file.write(self.problem)
 
     def generatePDDLProblem(self):
@@ -555,8 +564,7 @@ class ProblemHandler:
             rospy.logwarn("Planner is Sleeping...")
             time.sleep(0.5)
         self._process_running = False
-        plan_path    = self.path +"model/plan.txt"
-        cmd2 = ['cat', plan_path]
+        cmd2 = ['cat', self.plan_path]
         result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
         partial_plan = result2.stdout.decode('utf-8')# [0:]
         # print("\nraw output:\n------\n", output)
@@ -569,14 +577,10 @@ class ProblemHandler:
         """
         
         """
-        domain_path  = self.path + "model/domain.pddl"
-        problem_path = self.path + "model/problem.pddl"
-        planner_path = self.path + "downward/fast-downward.py"
         search_options = "lama-first"
-        plan_path    = self.path +"model/plan.txt"
         ## Call Planner
-        cmd = ['python3', planner_path, "--alias", search_options, "--plan-file", plan_path, domain_path, problem_path]
-        cmd2 = ['cat', plan_path]
+        cmd = ['python3', self.planner_path, "--alias", search_options, "--plan-file", self.plan_path, self.domain_path, self.problem_path]
+        cmd2 = ['cat', self.plan_path]
         # subprocess.run(cmd, shell=False, stdout=subprocess.PIPE)
         if(not self._process_running):
             self.p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE)
