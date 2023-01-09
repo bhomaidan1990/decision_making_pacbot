@@ -22,7 +22,28 @@ import threading
 class ProblemHandler:
     def __init__(self, path, pattern, arm):
         """
-        
+        Class problemHandler: Reads, Modifies, Writes the problem, and publishes the plan.
+        ---
+        Parameters:
+        @param: path, string, the path to the problem.
+        @param: arm, string, "left" or "right".
+        ---
+        Methods:
+        @method: objectsGenerator, to generate the objects of the PDDL problem.
+        @method: findUnderPos, to find the position under the given one.
+        @method: initialStateGenerator, to generate the initial state of the PDDL problem.
+        @method: orBlockGenerator, to generate the AND/OR disjunctions of the PDDL problem.
+        @method: goalGenerator, to generate the goal state of the PDDL problem.
+        @method: problemGenerator, to generate the PDDL problem.
+        @method: removeBlockPos, to remove a block and/or a position from the PDDL problem.
+        @method: updateState, to update the PDDL problem from the vision model.
+        @method: getState, to read the vision model and call the updateState callback.
+        @method: writePDDLProblem, to write the PDDL problem to the given path.
+        @method: generatePDDLProblem, to generate and write the PDDL problem to the given path.
+        @method: createAndSolveProblem, to generate the PDDL problem and call the solver to find the plan.
+        @method: wait_process, threaded PDDL Planning to avoid blocking the publisher.
+        @method: callPlanner, to call th eFast-Downward PDDL Planner.
+        @method: accumulatePlan, to join the partial level plans into the holistic plan.
         """
         if(path[-1]=='/'):
             self.path = path
@@ -306,7 +327,7 @@ class ProblemHandler:
 
     def orBlockGenerator(self, blocks, positions, typ="cube"):
         """
-        Function: block_generator, to generate the AND/OR disjunctions of the PDDL problem.
+        Function: orBlockGenerator, to generate the AND/OR disjunctions of the PDDL problem.
         ---
         Parameters:
         @param: blocks, list of strings, ctn: color/type/id number
@@ -426,7 +447,12 @@ class ProblemHandler:
 
     def updateState(self, data):
         """
-        
+        Function: updateState, to update the PDDL problem from the vision model.
+        ---
+        Parameters:
+        @param: data, JSON string, vision model dictionary.
+        ---
+        @return: None
         """
         model = json.loads(data.data)
         """
@@ -439,7 +465,7 @@ class ProblemHandler:
             1. loop non-empty model positions.
             2. any position from model in levels move the lev: {"type" : [list]} to temp.
             3. move back temps that are not in model
-            4. start planing ;) 
+            4. start planing ;)
             """
             for pos in model:
                 if(bool(model[pos])):
@@ -477,7 +503,12 @@ class ProblemHandler:
 
     def getState(self):
         """
-        
+        Function: getState, to read the vision model and call the updateState callback.
+        ---
+        Parameters:
+        @param: data, JSON string, vision model dictionary.
+        ---
+        @return: None
         """
         rospy.init_node('problem_formulator', anonymous=True)
         self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
@@ -512,7 +543,6 @@ class ProblemHandler:
             if(self.level_counter==5):
                 self.max_level = True
 
-
     def writePDDLProblem(self):
         """
         Function: writePDDLProblem, to write the PDDL problem to the given path.
@@ -532,7 +562,7 @@ class ProblemHandler:
         Parameters:
         @param: None.
         ---
-        @return: None.
+        @return: bool, true if the max planning level is not reached, false otherwise.
         """
         if(not self.max_level):
             self.addLevel()
@@ -544,7 +574,12 @@ class ProblemHandler:
 
     def createAndSolveProblem(self):
         """
-        
+        Function: createAndSolveProblem, to generate the PDDL problem and call the solver to find the plan.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None.
         """
         self.plan = []
         ## Loop all levels
@@ -558,7 +593,12 @@ class ProblemHandler:
 
     def wait_process(self):
         """
-        
+        Function: wait_process, threaded PDDL Planning to avoid blocking the publisher.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None.
         """
         while self.p.poll() is None:
             rospy.logwarn("Planner is Sleeping...")
@@ -566,7 +606,7 @@ class ProblemHandler:
         self._process_running = False
         cmd2 = ['cat', self.plan_path]
         result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
-        partial_plan = result2.stdout.decode('utf-8')# [0:]
+        partial_plan = result2.stdout.decode('utf-8')
         # print("\nraw output:\n------\n", output)
         self.accumulatePlan(partial_plan)
         self.toc = time.time()
@@ -575,20 +615,23 @@ class ProblemHandler:
 
     def callPlanner(self):
         """
-        
+        Function: callPlanner, to call th eFast-Downward PDDL Planner.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None.
         """
         search_options = "lama-first"
         ## Call Planner
         cmd = ['python3', self.planner_path, "--alias", search_options, "--plan-file", self.plan_path, self.domain_path, self.problem_path]
         cmd2 = ['cat', self.plan_path]
-        # subprocess.run(cmd, shell=False, stdout=subprocess.PIPE)
         if(not self._process_running):
             self.p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE)
             self._process_running = True
-
             threading.Thread(target=self.wait_process).start()
             result2 = subprocess.run(cmd2, shell=False, stdout=subprocess.PIPE)
-            partial_plan = result2.stdout.decode('utf-8')# [0:]
+            partial_plan = result2.stdout.decode('utf-8')
             # print("\nraw output:\n------\n", output)
             self.accumulatePlan(partial_plan)
             self.toc = time.time()
@@ -597,7 +640,12 @@ class ProblemHandler:
             
     def accumulatePlan(self, part_plan):
         """
-        
+        Function: accumulatePlan, to join the partial level plans into the holistic plan.
+        ---
+        Parameters:
+        @param: None.
+        ---
+        @return: None.
         """
         for action in part_plan.splitlines()[:-1]:
             splitted_action = action.split()[1:-1]
