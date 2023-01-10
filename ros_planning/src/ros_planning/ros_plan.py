@@ -651,6 +651,12 @@ class ProblemHandler:
             splitted_action = action.split()[1:-1]
 
             if (not splitted_action in self.plan):
+                # check that this Lego is not assigned already
+                for action in self.plan:
+                    if splitted_action[1] in action:
+                        # rospy.loginfo(str(action))
+                        # rospy.loginfo(str(splitted_action[1]))
+                        return
                 self.plan.append(splitted_action)
         rospy.logwarn(self.plan)
 ########################################################
