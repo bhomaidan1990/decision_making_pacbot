@@ -123,44 +123,44 @@ class ProblemHandler:
         if(self.arm=="left"):
             self.pattern_dict = {
                 "simple" : {
-                    "white_cube"   : [["wc2"], []],
-                    "red_cube"     : [["rc2"], []],
+                    "white_cube"   : [["wc1", "wc2"], []],
+                    "red_cube"     : [["rc1", "rc2"], []],
                     "yellow_cube"  : [["yc1"], []],
                     "yellow_brick" : [["yb1"], []],
-                    "blue_brick"   : [["bb1"], []],
-                    "red_brick"    : [["rb1"], []]
+                    "blue_brick"   : [["bb2"], []],
+                    "red_brick"    : [["rb2"], []]
                 },
                 "complex": {
-                    "white_cube"   : [["wc2", "wc3", "wc4"], []],
-                    "red_cube"     : [["rc2", "rc3", "rc4"], []],
+                    "white_cube"   : [["wc2", "wc3", "wc4", "wc5"], []],
+                    "red_cube"     : [["rc2", "rc3", "rc4", "rc5"], []],
                     "yellow_cube"  : [["yc1"], []],
                     "blue_cube"    : [["bc2"], []],
                     "light_cube"   : [["lc1", "lc2"], []],
-                    "olive_cube"   : [["oc2"], []],
-                    "yellow_brick" : [["yb2", "yb3"], []],
-                    "blue_brick"   : [["bb2"], []],
-                    "red_brick"    : [["rb1"], []]
+                    "olive_cube"   : [["oc2", "oc3"], []],
+                    "yellow_brick" : [["yb2", "yb3", "yb4"], []],
+                    "blue_brick"   : [["bb2", "bb3"], []],
+                    "red_brick"    : [["rb2"], []]
                 }
             }
         elif(self.arm=="right"):
             self.pattern_dict = {
                 "simple" : {
-                    "white_cube"   : [["wc1"], []],
-                    "red_cube"     : [["rc1"], []],
+                    "white_cube"   : [["wc1", "wc2"], []],
+                    "red_cube"     : [["rc1", "rc2"], []],
                     "yellow_cube"  : [["yc1"], []],
                     "yellow_brick" : [["yb1"], []],
                     "blue_brick"   : [["bb1"], []],
                     "red_brick"    : [["rb1"], []]
                 },
                 "complex": {
-                    "white_cube"   : [["wc1", "wc3", "wc4"], []],
-                    "red_cube"     : [["rc1", "rc3", "rc4"], []],
+                    "white_cube"   : [["wc1", "wc3", "wc4", "wc5"], []],
+                    "red_cube"     : [["rc1", "rc3", "rc4", "rc5"], []],
                     "yellow_cube"  : [["yc1"], []],
                     "blue_cube"    : [["bc1"], []],
                     "light_cube"   : [["lc1", "lc2"], []],
-                    "olive_cube"   : [["oc1"], []],
-                    "yellow_brick" : [["yb1", "yb3"], []],
-                    "blue_brick"   : [["bb1"], []],
+                    "olive_cube"   : [["oc1", "oc3"], []],
+                    "yellow_brick" : [["yb1", "yb3", "yb4"], []],
+                    "blue_brick"   : [["bb1", "bb3"], []],
                     "red_brick"    : [["rb1"], []]
                 }
             }
@@ -188,7 +188,10 @@ class ProblemHandler:
         self.planner_path = self.path + "downward/fast-downward.py"
         self.plan_path = self.path +"model/plan.txt"
         cmd3 = ['rm', self.problem_path, self.plan_path]
-        subprocess.run(cmd3, shell=False, stdout=subprocess.PIPE)
+        try:
+            subprocess.run(cmd3, shell=False, stdout=subprocess.PIPE)
+        except:
+            pass
         self.getState()
         
     def objectsGenerator(self):
@@ -273,18 +276,32 @@ class ProblemHandler:
         ---
         @return: initial_state, string, initial_state in PDDL problem format.
         """
-        if(self.arm=="left"):
-            stock = {
-                "robot_arm" : ["wc2", "rc2", "bc2", "oc2", "yb2", "bb2"],
-                "operator"  : ["wc3", "wc4", "rc3", "rc4", "lc1", "lc2", "yc1", "yb3","rb1"]
-            }
-        elif(self.arm=="right"):
-            stock = {
-                "robot_arm" : ["wc1", "rc1", "bc1", "oc1", "yb1", "bb1"],
-                "operator"  : ["wc3", "wc4", "rc3", "rc4", "lc1", "lc2", "yc1", "yb3","rb1"]
-            }
+        if(self.pattern=="complex"):
+            if(self.arm=="left"):
+                stock = {
+                    "robot_arm" : ["wc2", "rc2", "bc2", "oc2", "yb2", "bb2"],
+                    "operator"  : ["wc3", "wc4", "wc5", "rc3", "rc4", "rc5", "oc3", "lc1", "lc2", "yc1", "yb3", "yb4", "rb1", "bb3", "bc3", "rb2"]
+                }
+            elif(self.arm=="right"):
+                stock = {
+                    "robot_arm" : ["wc1", "rc1", "bc1", "oc1", "yb1", "bb1"],
+                    "operator"  : ["wc3", "wc4", "wc5", "rc3", "rc4", "rc5", "oc3", "lc1", "lc2", "yc1", "yb3", "yb4", "rb1", "bb3", "bc3", "rb2"]
+                }
+            else:
+                rospy.logerr("Robot Arm shoud be 'left' or 'right', and not {} ".format(self.arm))
         else:
-            rospy.logerr("Robot Arm shoud be 'left' or 'right', and not {} ".format(self.arm))
+            if(self.arm=="left"):
+                stock = {
+                    "robot_arm" : ["rb2", "bb2"],
+                    "operator"  : ["wc1", "wc2", "rc1", "rc2", "yc1", "yb1"]
+                }
+            elif(self.arm=="right"):
+                stock = {
+                    "robot_arm" : ["rb1", "bb1"],
+                    "operator"  : ["wc1", "wc2", "rc1", "rc2", "yc1", "yb1"]
+                }
+            else:
+                rospy.logerr("Robot Arm shoud be 'left' or 'right', and not {} ".format(self.arm))
         ## Base
         initial_state = ["(:init","\n",")\n"]      
         # print(self.pattern_dict[self.pattern])
@@ -320,7 +337,6 @@ class ProblemHandler:
                         if brk in stock[agent]:
                             initial_state.insert(-1, "    ( in_stock {} {} )".format(brk, agent) + "\n")
 
-
         initial_state = ' '.join(initial_state)
         # print(initial_state)
         return initial_state
@@ -348,11 +364,16 @@ class ProblemHandler:
                 or_block.insert(-1, "    "+and_block)
         elif(typ=="brick"):
             for blk_set in permutations(blocks, len(positions)):
+                rospy.logwarn(json.dumps(blk_set))
                 and_block = ["        (and\n","\n","            )\n"]
-                for idx, pos in enumerate(positions):
-                     and_block.insert(-1, "                ( brick_at {} {} {} )\n".format(blk_set[idx], pos[0], pos[1]))
-                and_block = ' '.join(and_block)
-                or_block.insert(-1, "    "+and_block)
+                if(len(blk_set)==1):
+                    for idx, pos in enumerate(positions):
+                        or_block.insert(-1, "                ( brick_at {} {} {} )\n".format(blk_set[idx], pos[0], pos[1]))
+                else:
+                    for idx, pos in enumerate(positions):
+                        and_block.insert(-1, "                ( brick_at {} {} {} )\n".format(blk_set[idx], pos[0], pos[1]))
+                    and_block = ' '.join(and_block)
+                    or_block.insert(-1, "    "+and_block)
         if(or_block != ["    (or\n","\n","    )\n"]):
             or_block = ' '.join(or_block)
         else:
@@ -460,6 +481,7 @@ class ProblemHandler:
         """
         if(model != self.old_state):
             rospy.logwarn("New Model\n")
+            rospy.logwarn(model)
             self.old_state = model
             """
             1. loop non-empty model positions.
@@ -488,6 +510,7 @@ class ProblemHandler:
                             self.tmp_levels[level][object].remove(pos_z)
                             self.levels[level][object].append(pos_z)
             rospy.logwarn("New Plan Request\n")
+            rospy.logwarn(json.dumps(self.levels))
             self.level_counter = 0
             self.createAndSolveProblem()
         
