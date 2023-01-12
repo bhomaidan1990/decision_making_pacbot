@@ -417,9 +417,7 @@ class ProblemHandler:
                 and_block = ["        (and\n", "\n", "            )\n"]
                 if len(blk_set) == 1:
                     for idx, pos in enumerate(positions):
-                        if (not (pos[0] in self.occupied_positions)) and (
-                            not (pos[1] in self.occupied_positions)
-                        ):
+                        if((not (pos[0] in self.occupied_positions)) and (not (pos[1] in self.occupied_positions))):
                             or_block.insert(
                                 -1,
                                 "                ( brick_at {} {} {} )\n".format(
@@ -428,9 +426,7 @@ class ProblemHandler:
                             )
                 else:
                     for idx, pos in enumerate(positions):
-                        if (not (pos[0] in self.occupied_positions)) and (
-                            not (pos[1] in self.occupied_positions)
-                        ):
+                        if((not (pos[0] in self.occupied_positions)) and (not (pos[1] in self.occupied_positions))):
                             and_block.insert(
                                 -1,
                                 "                ( brick_at {} {} {} )\n".format(
@@ -462,10 +458,7 @@ class ProblemHandler:
                 ## Cube
                 if color_index[-4:] == "cube":
                     if len(self.pattern_dict[self.pattern][color_index][0]) == 1:
-                        if (
-                            not self.pattern_dict[self.pattern][color_index][1][0]
-                            in self.occupied_positions
-                        ):
+                        if not self.pattern_dict[self.pattern][color_index][1][0] in self.occupied_positions:
                             goal_state.insert(
                                 -1,
                                 "    ( cube_at {} {} )".format(
@@ -488,27 +481,13 @@ class ProblemHandler:
                 ## Brick
                 elif color_index[-5:] == "brick":
                     if len(self.pattern_dict[self.pattern][color_index][0]) == 1:
-                        if (
-                            not (
-                                self.pattern_dict[self.pattern][color_index][1][0][0]
-                                in self.occupied_positions
-                            )
-                        ) and (
-                            not (
-                                self.pattern_dict[self.pattern][color_index][1][0][1]
-                                in self.occupied_positions
-                            )
-                        ):
+                        if((not (self.pattern_dict[self.pattern][color_index][1][0][0] in self.occupied_positions)) and (not (self.pattern_dict[self.pattern][color_index][1][0][1] in self.occupied_positions))):
                             goal_state.insert(
                                 -1,
                                 "    ( brick_at {} {} {} )".format(
                                     self.pattern_dict[self.pattern][color_index][0][0],
-                                    self.pattern_dict[self.pattern][color_index][1][0][
-                                        0
-                                    ],
-                                    self.pattern_dict[self.pattern][color_index][1][0][
-                                        1
-                                    ],
+                                    self.pattern_dict[self.pattern][color_index][1][0][0],
+                                    self.pattern_dict[self.pattern][color_index][1][0][1],
                                 )
                                 + "\n",
                             )
@@ -646,8 +625,8 @@ class ProblemHandler:
             self.plan_pub.publish(plan)
             self.rate.sleep()
             # subprocess.run(cmd3, shell=False, stdout=subprocess.PIPE)
-        else:
-            rospy.logwarn("There is no Plan!\n")
+        # else:
+        #     rospy.logwarn("There is no Plan!")
 
     def getState(self):
         """
@@ -800,6 +779,7 @@ class ProblemHandler:
             partial_plan = result2.stdout.decode("utf-8")
             # print("\nraw output:\n------\n", output)
             self.accumulatePlan(partial_plan)
+            self.plan = partial_plan
             self.toc = time.time()
             rospy.logwarn(
                 "Planning_time for Level {} is: {} seconds".format(
@@ -817,19 +797,20 @@ class ProblemHandler:
         ---
         @return: None.
         """
+        self.plan = []
         # Loop Plan Actions
         for action in part_plan.splitlines()[:-1]:
             splitted_action = action.split()[1:-1]
-            assigned = False
-            if not splitted_action in self.plan:
+            # assigned = False
+            # if not splitted_action in self.plan:
                 #  Check that this Lego is not assigned already
-                for action in self.plan:
-                    if splitted_action[1] in action:
-                        # rospy.loginfo(str(action))
-                        # rospy.loginfo(str(splitted_action[1]))
-                        assigned = True
-                if not assigned:
-                    self.plan.append(splitted_action)
+                # for action in self.plan:
+                #     if splitted_action[1] in action:
+                #         # rospy.loginfo(str(action))
+                #         # rospy.loginfo(str(splitted_action[1]))
+                #         assigned = True
+                # if not assigned:
+            self.plan.append(splitted_action)
         rospy.logwarn(self.plan)
 
 
