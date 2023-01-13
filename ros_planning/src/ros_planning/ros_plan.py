@@ -779,7 +779,6 @@ class ProblemHandler:
             partial_plan = result2.stdout.decode("utf-8")
             # print("\nraw output:\n------\n", output)
             self.accumulatePlan(partial_plan)
-            self.plan = partial_plan
             self.toc = time.time()
             rospy.logwarn(
                 "Planning_time for Level {} is: {} seconds".format(
