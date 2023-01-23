@@ -110,7 +110,7 @@ class ProblemHandler:
                     "olive_cube": [["oc2", "oc3"], []],
                     "yellow_brick": [["yb2", "yb3", "yb4"], []],
                     "blue_brick": [["bb2", "bb3"], []],
-                    "red_brick": [["rb2"], []],
+                    "red_brick": [["rb1"], []],
                 },
             }
         elif self.arm == "right":
@@ -272,8 +272,7 @@ class ProblemHandler:
                         "yb4",
                         "rb1",
                         "bb3",
-                        "bc3",
-                        "rb2",
+                        "bc3"
                     ],
                 }
             elif self.arm == "right":
@@ -294,8 +293,7 @@ class ProblemHandler:
                         "yb4",
                         "rb1",
                         "bb3",
-                        "bc3",
-                        "rb2",
+                        "bc3"
                     ],
                 }
             else:
