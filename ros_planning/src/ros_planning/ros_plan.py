@@ -9,7 +9,7 @@
 """
 from itertools import permutations
 import rospy
-from std_msgs.msg import String, Int8
+from std_msgs.msg import String, Int16
 import json
 import subprocess
 import sys
@@ -651,7 +651,7 @@ class ProblemHandler:
         self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
         self.rate = rospy.Rate(10)  # 10hz
         rospy.Subscriber("model", String, self.updateState)
-        rospy.Subscriber("planning_level", Int8, self.updateLevel)
+        rospy.Subscriber("planning_level", Int16, self.updateLevel)
         rospy.sleep(1)
         rospy.spin()
 
