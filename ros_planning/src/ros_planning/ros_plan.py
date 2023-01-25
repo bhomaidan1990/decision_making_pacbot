@@ -601,10 +601,10 @@ class ProblemHandler:
             for pos in model:
                 if bool(model[pos]):
                     for z in model[pos]:
-                        # if (int(z) - self.planning_level == 0) and (
-                        #     self.planning_level < 7
-                        # ):
-                        #     self.planning_level += 1
+                        if (int(z) - self.planning_level == 0) and (
+                            self.planning_level < 7
+                        ):
+                            self.planning_level += 1
                         pos_z = pos + "_" + str(int(z) - 1)
                         rospy.logwarn(
                             "z: {}, pos {} planning_level: {}".format(
@@ -653,7 +653,7 @@ class ProblemHandler:
         self.plan_pub = rospy.Publisher("plan", String, queue_size=10)
         self.rate = rospy.Rate(10)  # 10hz
         rospy.Subscriber("model", String, self.updateState)
-        rospy.Subscriber("planning_level", Int16, self.updateLevel)
+        # rospy.Subscriber("planning_level", Int16, self.updateLevel)
         rospy.sleep(1)
         rospy.spin()
 
