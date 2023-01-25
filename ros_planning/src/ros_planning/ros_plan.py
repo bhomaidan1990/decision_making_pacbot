@@ -637,6 +637,8 @@ class ProblemHandler:
         @return: None
         """
         self.planning_level = data
+        self.level_counter = 0
+        self.createAndSolveProblem()
 
     def getState(self):
         """
