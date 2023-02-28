@@ -1,0 +1,7 @@
+string model
+string arm
+string pattern
+int16 planning_level
+---
+string plan
+bool success

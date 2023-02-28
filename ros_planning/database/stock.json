@@ -1,0 +1,54 @@
+{
+  "simple": {
+    "left": {
+      "robot_arm": ["rb2", "bb2"],
+      "operator": ["wc1", "wc2", "rc1", "rc2", "yc1", "yb1"]
+    },
+    "right": {
+      "robot_arm": ["rb1", "bb1"],
+      "operator": ["wc1", "wc2", "rc1", "rc2", "yc1", "yb1"]
+    }
+  },
+  "complex": {
+    "left": {
+      "robot_arm": ["wc2", "rc2", "bc2", "oc2", "yb2", "bb2"],
+      "operator": [
+        "wc3",
+        "wc4",
+        "wc5",
+        "rc3",
+        "rc4",
+        "rc5",
+        "oc3",
+        "lc1",
+        "lc2",
+        "yc1",
+        "yb3",
+        "yb4",
+        "rb1",
+        "bb3",
+        "bc3"
+      ]
+    },
+    "right": {
+      "robot_arm": ["wc1", "rc1", "bc1", "oc1", "yb1", "bb1"],
+      "operator": [
+        "wc3",
+        "wc4",
+        "wc5",
+        "rc3",
+        "rc4",
+        "oc3",
+        "lc1",
+        "lc2",
+        "yc1",
+        "yb3",
+        "yb4",
+        "rc5",
+        "rb1",
+        "bb3",
+        "bc3"
+      ]
+    }
+  }
+}
