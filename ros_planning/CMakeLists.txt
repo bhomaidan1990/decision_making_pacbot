@@ -30,24 +30,57 @@ project(${extracted_name} VERSION ${extracted_version} LANGUAGES CXX)
 #-----------------------------
 # Catkin packages
 #-----------------------------
+# Load catkin and all dependencies required for this package
 find_package(catkin REQUIRED COMPONENTS
-rospy
+  rospy
+  message_generation
+  std_msgs
 )
 
+catkin_python_setup()
+
+#===========================================================
+# Generate services in the 'srv' folder
+#===========================================================
+add_service_files(
+  FILES
+  Act.srv
+  Plan.srv
+  UpdatePlan.srv
+)
+#===========================================================
+# Generate added messages and services with 
+# any dependencies listed here
+#===========================================================
+# Generate added messages and services with any dependencies listed here
+generate_messages(
+  DEPENDENCIES
+  std_msgs
+)
+
+# Declare catkin package
+#===========================================================
+# Catkin package specific configurations
+#===========================================================
 catkin_package(
   CATKIN_DEPENDS
+  rospy
+  std_msgs
+  message_runtime
+  # LIBRARIES ${PROJECT_NAME}
 )
 
 catkin_install_python(PROGRAMS
-  src/${PROJECT_NAME}/ros_plan.py
+  src/${PROJECT_NAME}/problem_generator.py
+  src/${PROJECT_NAME}/ros_planning_node.py
+  src/${PROJECT_NAME}/pddl_problem_iface.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
-catkin_python_setup()
 #===========================================================
 # Install
 #===========================================================
 install(
-  DIRECTORY model downward launch
+  DIRECTORY model downward launch database
   DESTINATION "${CATKIN_PACKAGE_SHARE_DESTINATION}"
 )
 #===========================================================
