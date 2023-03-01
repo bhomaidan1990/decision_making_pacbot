@@ -32,8 +32,8 @@ class FDROSIface:
         """
         self.tic = time.time()
         plan = []
-        if os.path.isfile(self.plan_path):
-            os.remove(self.plan_path)
+        # if os.path.isfile(self.plan_path):
+        #     os.remove(self.plan_path)
         """
         https://stackoverflow.com/a/75515712
         """
