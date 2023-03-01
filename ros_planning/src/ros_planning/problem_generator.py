@@ -10,6 +10,7 @@
 import json
 import rospkg
 from itertools import permutations
+import os
 
 class ProblemCreator:
     def __init__(self, pattern, arm):
@@ -17,6 +18,7 @@ class ProblemCreator:
         rospack = rospkg.RosPack()
         self.path = rospack.get_path("ros_planning")
         self.problem_path = self.path + "/model/problem.pddl"
+        self.plan_path = self.path + "/model/plan.txt"
         self.occupied_positions = []
         self.pattern = pattern
         self.arm = arm
@@ -427,6 +429,12 @@ class ProblemCreator:
         """ """
         self.loadData()
         self.addLevel()
+        # Delete Old Problem
+        if os.path.isfile(self.problem_path):
+            os.remove(self.problem_path)
+        # Delete Old Plan 
+        if os.path.isfile(self.plan_path):
+            os.remove(self.plan_path)
 
     def generatePDDLProblem(self):
         """
