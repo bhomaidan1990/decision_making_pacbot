@@ -55,6 +55,7 @@ class PDDLIface:
     def generateProblem(self):
         self.pc_.initProblem()
         for lego in self.executed_legos:
+            rospy.logwarn("Removing Lego: {}".format(lego))
             self.pc_.removeBlock(lego)
         self.pc_.generatePDDLProblem()
 
