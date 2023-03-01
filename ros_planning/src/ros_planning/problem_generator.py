@@ -196,10 +196,6 @@ class ProblemCreator:
                             initial_state.insert(
                                 -1, "    ( in_stock {} {} )".format(brk, agent) + "\n"
                             )
-        # Under Positions
-        # for under_pos in self.under_positions:
-        #     if not under_pos in self.occupied_positions:
-        #         initial_state.insert(-1, "    ( empty {} )".format(under_pos) + "\n")
 
         initial_state = " ".join(initial_state)
         return initial_state
@@ -443,3 +439,17 @@ class ProblemCreator:
         """
         self.problemGenerator()
         self.writePDDLProblem()
+
+##========================================
+## Test
+# pattern_ = 'complex'
+# arm_ = 'left'
+
+# pc_ = ProblemCreator(pattern_, arm_)
+# pc_.initProblem()
+
+# pc_.planning_level = 1
+# pc_.occupied_positions = ['p_02_08_0']
+# pc_.removeBlock('wc2')
+
+# pc_.generatePDDLProblem()
