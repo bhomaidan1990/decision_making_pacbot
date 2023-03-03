@@ -428,7 +428,12 @@ class ProblemCreator:
     def initProblem(self):
         """ """
         self.loadData()
-        self.addLevel()
+        if(self.pattern=="complex"):
+            if(self.planning_level<6):
+                self.addLevel()
+        else:
+            if(self.planning_level<2):
+                self.addLevel()
         # Delete Old Problem
         if os.path.isfile(self.problem_path):
             os.remove(self.problem_path)
