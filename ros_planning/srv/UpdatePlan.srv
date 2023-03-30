@@ -1,5 +1,5 @@
 string model
-string arm
+# string arm
 string pattern
 int16 planning_level
 ---
