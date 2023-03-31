@@ -13,7 +13,7 @@ from itertools import permutations
 import os
 
 class ProblemCreator:
-    def __init__(self, pattern, arm):
+    def __init__(self, pattern):
         """ """
         rospack = rospkg.RosPack()
         self.path = rospack.get_path("ros_planning")
@@ -21,7 +21,6 @@ class ProblemCreator:
         self.plan_path = self.path + "/model/plan.txt"
         self.occupied_positions = []
         self.pattern = pattern
-        self.arm = arm
         self.level_counter = 0
         self.planning_level = 1
         self.problem = None
@@ -40,7 +39,7 @@ class ProblemCreator:
     def loadData(self):
         """ """
         with open(self.path + "/database/lego_stock.json", "r") as fp:
-            self.pattern_dict = json.load(fp)[self.pattern][self.arm]
+            self.pattern_dict = json.load(fp)[self.pattern]
 
         # Note that levels key is of type string and not int
         with open(self.path + "/database/levels.json", "r") as fp2:
@@ -56,7 +55,7 @@ class ProblemCreator:
                 self.under_levels = {}
 
         with open(self.path + "/database/stock.json", "r") as fp3:
-            self.stock = json.load(fp3)[self.pattern][self.arm]
+            self.stock = json.load(fp3)[self.pattern]
 
     def objectsGenerator(self):
         """
@@ -455,11 +454,11 @@ class ProblemCreator:
 
 ##========================================
 ## Test
-pattern_ = 'complex'
-arm_ = 'left'        
-pc_ = ProblemCreator(pattern_, arm_)
-pc_.initProblem()        
-pc_.planning_level = 1
-pc_.occupied_positions = ['p_02_08_0']
-pc_.removeBlock('wc2')       
-pc_.generatePDDLProblem()
+# pattern_ = 'complex'
+# arm_ = 'left'        
+# pc_ = ProblemCreator(pattern_)
+# pc_.initProblem()        
+# pc_.planning_level = 1
+# pc_.occupied_positions = ['p_02_08_0']
+# pc_.removeBlock('wc2')       
+# pc_.generatePDDLProblem()

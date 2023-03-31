@@ -63,13 +63,12 @@ class PDDLIface:
         """ """
         self.model = req.model
         self.pattern = req.pattern
-        self.arm = req.arm
         self.planning_level = req.planning_level
         # Update Occupied Positions from Model
         self.updateState()
         # Problem Generation
         if(self.pc_ == None):
-            self.pc_ = ProblemCreator(self.pattern, self.arm)
+            self.pc_ = ProblemCreator(self.pattern)
         self.pc_.planning_level = self.planning_level
         self.pc_.occupied_positions = self.occupied_positions
         self.generateProblem()
