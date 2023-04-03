@@ -29,8 +29,6 @@ class ProblemCreator:
             "rc": "red_cube",
             "yc": "yellow_cube",
             "bc": "blue_cube",
-            "lc": "light_cube",
-            "oc": "olive_cube",
             "yb": "yellow_brick",
             "bb": "blue_brick",
             "rb": "red_brick",
@@ -220,7 +218,8 @@ class ProblemCreator:
                 and_block = ["        (and\n", "\n", "            )\n"]
                 for idx, pos in enumerate(positions):
                     if not pos in self.occupied_positions:
-                        cube_at = "                ( cube{}_at {} {} )\n".format("D" if blk_set[idx][0]=='r' else "",blk_set[idx], pos)
+                        cube_at = "                ( cube_at {} {} )\n".format( #"D" if blk_set[idx][0]=='r' else "",
+                                                                                 blk_set[idx], pos)
                         if(not cube_at in and_block):
                             and_block.insert(-1, cube_at)
                 ## Check And Block
@@ -239,7 +238,8 @@ class ProblemCreator:
                 and_block = ["        (and\n", "\n", "            )\n"]
                 for idx, pos in enumerate(positions):
                     if((not (pos[0] in self.occupied_positions)) and (not (pos[1] in self.occupied_positions))):
-                        brick_at = "                ( brick{}_at {} {} {} )\n".format("D" if blk_set[idx][0]=='r' else "", blk_set[idx], pos[0], pos[1])
+                        brick_at = "                ( brick_at {} {} {} )\n".format( #"D" if blk_set[idx][0]=='r' else "", 
+                                                                                      blk_set[idx], pos[0], pos[1])
                         if(not brick_at in and_block):
                             and_block.insert(-1, brick_at)
                 ## Check And Block
@@ -277,7 +277,7 @@ class ProblemCreator:
                         if not self.pattern_dict[color_index][1][0] in self.occupied_positions:
                             goal_state.insert(
                                 -1,
-                                "    ( cube{}_at {} {} )".format( "D" if self.pattern_dict[color_index][0][0][0]=='r' else "",
+                                "    ( cube_at {} {} )".format( #"D" if self.pattern_dict[color_index][0][0][0]=='r' else "",
                                     self.pattern_dict[color_index][0][0],
                                     self.pattern_dict[color_index][1][0],
                                 )
@@ -300,7 +300,7 @@ class ProblemCreator:
                         if((not (self.pattern_dict[color_index][1][0][0] in self.occupied_positions)) and (not (self.pattern_dict[color_index][1][0][1] in self.occupied_positions))):
                             goal_state.insert(
                                 -1,
-                                "    ( brick{}_at {} {} {} )".format( "D" if self.pattern_dict[color_index][0][0][0]=='r' else "",
+                                "    ( brick_at {} {} {} )".format( #"D" if self.pattern_dict[color_index][0][0][0]=='r' else "",
                                     self.pattern_dict[color_index][0][0],
                                     self.pattern_dict[color_index][1][0][0],
                                     self.pattern_dict[color_index][1][0][1],
@@ -454,11 +454,11 @@ class ProblemCreator:
 
 ##========================================
 ## Test
-# pattern_ = 'complex'
-# arm_ = 'left'        
-# pc_ = ProblemCreator(pattern_)
-# pc_.initProblem()        
-# pc_.planning_level = 1
+pattern_ = 'complex'
+arm_ = 'left'        
+pc_ = ProblemCreator(pattern_)
+pc_.initProblem()        
+pc_.planning_level = 1
 # pc_.occupied_positions = ['p_02_08_0']
 # pc_.removeBlock('wc2')       
-# pc_.generatePDDLProblem()
+pc_.generatePDDLProblem()

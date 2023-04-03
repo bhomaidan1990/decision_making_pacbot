@@ -18,18 +18,18 @@
     ;----------------
     (:types
         red_cube     - cubeD
-        blue_cube    - cube
-        yellow_cube  - cube
-        light_cube   - cube
-        olive_cube   - cube
-        white_cube   - cube
+        blue_cube    - cubeB
+        yellow_cube  - cubeB
+        white_cube   - cubeB
         red_brick    - brickD
-        blue_brick   - brick
-        yellow_brick - brick
+        blue_brick   - brickB
+        yellow_brick - brickB
+        cubeB        - cube
+        cubeD        - cube
+        brickD       - brick
+        brickB       - brick
         cube         - lego
         brick        - lego
-        cubeD        - lego
-        brickD       - lego
         lego         - object
         robot        - agent
         human        - agent 
@@ -43,8 +43,6 @@
         (in_stock ?x - lego ?a - agent)
         (cube_at  ?c - cube  ?p - pos)
         (brick_at ?b - brick ?p1 ?p2 - pos)
-        (cubeD_at  ?c - cubeD  ?p - pos)
-        (brickD_at ?b - brickD ?p1 ?p2 - pos)
         (empty ?p - pos)
         (under ?p1 ?p2 - pos)
     )
@@ -57,7 +55,7 @@
     ;------------------------------------------------------------------------
     ;;
     (:action pick_place_cube_human
-    :parameters (?h - human ?c - cube ?p ?p0 - pos)
+    :parameters (?h - human ?c - cubeB ?p ?p0 - pos)
     :precondition 
         (and
             (in_stock ?c  ?h)
@@ -75,7 +73,7 @@
     )
     ;;
     (:action pick_place_brick_human
-    :parameters (?h - human ?b - brick ?p1 ?p2 ?p01 ?p02 - pos)
+    :parameters (?h - human ?b - brickB ?p1 ?p2 ?p01 ?p02 - pos)
     :precondition 
         (and
             (in_stock ?b  ?h)
@@ -97,7 +95,7 @@
     )
     ;;
     (:action pick_place_cube_robot
-    :parameters (?r - robot ?c - cube ?p ?p0 - pos)
+    :parameters (?r - robot ?c - cubeB ?p ?p0 - pos)
     :precondition 
         (and
             (in_stock ?c  ?r)
@@ -115,7 +113,7 @@
     )
     ;;
     (:action pick_place_brick_robot
-    :parameters (?r - robot ?b - brick ?p1 ?p2 ?p01 ?p02 - pos)
+    :parameters (?r - robot ?b - brickB ?p1 ?p2 ?p01 ?p02 - pos)
     :precondition 
         (and
             (in_stock ?b  ?r)
@@ -150,7 +148,7 @@
     :effect
         (and
             (not (in_stock ?c  ?h))
-            (cubeD_at  ?c ?p)
+            (cube_at  ?c ?p)
             (not (empty ?p))
             (increase (total-cost) 8)
         )
@@ -171,7 +169,7 @@
     :effect
         (and
             (not (in_stock ?b  ?h))
-            (brickD_at  ?b ?p1 ?p2)
+            (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
             (increase (total-cost) 8)
@@ -193,7 +191,7 @@
     :effect
         (and
             (not (in_stock ?c  ?r))
-            (cubeD_at  ?c ?p)
+            (cube_at  ?c ?p)
             (not (empty ?p))
             (increase (total-cost) 1)
         )
@@ -214,7 +212,7 @@
     :effect
         (and
             (not (in_stock ?b  ?r))
-            (brickD_at  ?b ?p1 ?p2)
+            (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
             (increase (total-cost) 1)
