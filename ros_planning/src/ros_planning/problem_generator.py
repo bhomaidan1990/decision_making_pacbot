@@ -140,7 +140,7 @@ class ProblemCreator:
         @return: initial_state, string, initial_state in PDDL problem format.
         """
         ## Base
-        initial_state = ["(:init", "\n", ")\n"]
+        initial_state = ["(:init \n \t (= (total-cost) 0) ", "\n ", ")\n"]
 
         for color_index in self.pattern_dict:
             ## Cube
@@ -267,7 +267,7 @@ class ProblemCreator:
         @return: goal_state, string, goal_state in PDDL problem format.
         """
         ## Base
-        goal_state = ["(:goal\n (and", "\n", ")\n)"]
+        goal_state = ["(:goal\n (and", "\n", ")\n) (:metric minimize (total-cost)) \n"]
 
         for color_index in self.pattern_dict:
             if len(self.pattern_dict[color_index][1]) > 0:
