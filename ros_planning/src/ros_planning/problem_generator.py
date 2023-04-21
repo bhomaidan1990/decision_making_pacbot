@@ -24,6 +24,7 @@ class ProblemCreator:
         self.level_counter = 0
         self.planning_level = 1
         self.problem = None
+        self.list_legos_included=[]
         self.predicates_map = {
             "wc": "white_cube",
             "rc": "red_cube",
@@ -54,6 +55,8 @@ class ProblemCreator:
 
         with open(self.path + "/database/stock.json", "r") as fp3:
             self.stock = json.load(fp3)[self.pattern]
+
+        
 
     def objectsGenerator(self):
         """
@@ -91,7 +94,9 @@ class ProblemCreator:
                         objects.index("    - pos\n") - 1, "    " + pos + "\n"
                     )
                 ## Cube
-                for cub in self.pattern_dict[lego_type][0]:
+                
+                for cub in self.pattern_dict[lego_type][0][:4]:
+                    self.list_legos_included.append(cub)
                     objects.insert(-1, "    " + cub + "\n")
                 objects.insert(-1, "    - " + lego_type + "\n")
 
@@ -162,7 +167,7 @@ class ProblemCreator:
                 ## Cube
                 for cub in self.pattern_dict[color_index][0]:
                     for agent in self.stock:
-                        if cub in self.stock[agent]:
+                        if cub in self.stock[agent] and cub in self.list_legos_included:
                             initial_state.insert(
                                 -1, "    ( in_stock {} {} )".format(cub, agent) + "\n"
                             )
@@ -217,11 +222,12 @@ class ProblemCreator:
             for blk_set in permutations(blocks, len(positions)):
                 and_block = ["        (and\n", "\n", "            )\n"]
                 for idx, pos in enumerate(positions):
-                    if not pos in self.occupied_positions:
-                        cube_at = "                ( cube_at {} {} )\n".format( #"D" if blk_set[idx][0]=='r' else "",
-                                                                                 blk_set[idx], pos)
-                        if(not cube_at in and_block):
-                            and_block.insert(-1, cube_at)
+                    if blk_set[idx] in self.list_legos_included:
+                        if not pos in self.occupied_positions:
+                            cube_at = "                ( cube_at {} {} )\n".format( #"D" if blk_set[idx][0]=='r' else "",
+                                                                                    blk_set[idx], pos)
+                            if(not cube_at in and_block):
+                                and_block.insert(-1, cube_at)
                 ## Check And Block
                 if(len(and_block) == 3):
                     and_block = ""
@@ -273,7 +279,7 @@ class ProblemCreator:
             if len(self.pattern_dict[color_index][1]) > 0:
                 ## Cube
                 if color_index[-4:] == "cube":
-                    if len(self.pattern_dict[color_index][0]) == 1:
+                    if len(self.pattern_dict[color_index][0]) == 1 and self.pattern_dict[color_index][0][0] in self.list_legos_included:
                         if not self.pattern_dict[color_index][1][0] in self.occupied_positions:
                             goal_state.insert(
                                 -1,
