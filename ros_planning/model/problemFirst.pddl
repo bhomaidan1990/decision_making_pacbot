@@ -31,12 +31,6 @@
      - yellow_cube
      bc2
      - blue_cube
-     lc1
-     lc2
-     - light_cube
-     oc2
-     oc3
-     - olive_cube
      yb2
      yb3
      yb4
@@ -66,10 +60,7 @@
      ( under platform p_05_14_0 )
      ( in_stock yc1 operator )
      ( in_stock bc2 robot_arm )
-     ( in_stock lc1 operator )
-     ( in_stock lc2 operator )
-     ( in_stock oc2 robot_arm )
-     ( in_stock oc3 operator )
+
      ( empty p_03_11_0 )
      ( under platform p_03_11_0 )
      ( empty p_04_11_0 )

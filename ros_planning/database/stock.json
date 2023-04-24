@@ -4,7 +4,7 @@
       "operator": ["wc1", "wc2", "rc1", "rc2", "yc1", "yb1"]
   },
   "complex": {
-      "robot_arm": ["wc1", "rc1", "rc2", "rc3", "rc4", "rb1", "rc8", "yb1", "bc1", "bb1"],
+      "robot_arm": ["wc1", "rc1", "rc2", "rc3", "rc8", "rc4", "rb1", "yb1", "bc1", "bb1"],
       "operator": [
         "wc2",
         "wc3",

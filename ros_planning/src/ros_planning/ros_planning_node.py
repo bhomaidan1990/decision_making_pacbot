@@ -37,12 +37,35 @@ class FDROSIface:
         """
         https://stackoverflow.com/a/75515712
         """
-        search_options = "lama-first"
+        """
+        search_options = "seq-sat-fdss-2018"
         cmd = [
             "python3",
             self.planner_path,
+            "--portfolio-single-plan",
+            "--portfolio-bound=20",
             "--alias",
             search_options,
+            "--overall-time-limit",
+            " 30m "
+            "--plan-file",
+            self.plan_path,
+            self.domain_path,
+            self.problem_path,
+        ]
+        """
+
+
+        search_options = "lama-first"  #"seq-sat-fdss-2018"
+        cmd = [
+            "python3",
+            self.planner_path,
+          #  "--portfolio-single-plan",
+          #  "--portfolio-bound=20",
+            "--alias",
+            search_options,
+          # "--overall-time-limit",
+          # " 30m "
             "--plan-file",
             self.plan_path,
             self.domain_path,

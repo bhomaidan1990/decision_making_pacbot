@@ -152,7 +152,7 @@
             (not (in_stock ?c  ?h))
             (cube_at  ?c ?p)
             (not (empty ?p))
-            (increase (total-cost) 8)
+            (increase (total-cost) 20)
         )
     )
     ;;
@@ -174,7 +174,7 @@
             (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
-            (increase (total-cost) 8)
+            (increase (total-cost) 20)
         )
     )
 
@@ -195,7 +195,7 @@
             (not (in_stock ?c  ?r))
             (cube_at  ?c ?p)
             (not (empty ?p))
-            (increase (total-cost) 1)
+            (increase (total-cost) 0)
         )
     )
     ;;
@@ -217,7 +217,7 @@
             (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
-            (increase (total-cost) 1)
+            (increase (total-cost) 0)
         )
     )
 )

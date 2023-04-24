@@ -9,7 +9,7 @@
   },
   "complex": {
       "white_cube": [["wc1", "wc2", "wc3", "wc4"], []],
-      "red_cube": [["rc1", "rc2", "rc3", "rc4", "rc5", "rc6","rc7", "rc8"], []],
+      "red_cube": [["rc1", "rc2", "rc3", "rc8", "rc4", "rc5", "rc6","rc7"], []],
       "yellow_cube": [["yc1"], []],
       "blue_cube": [["bc1", "bc2", "bc3", "bc4"], []],
       "yellow_brick": [["yb1", "yb2", "yb3"], []],

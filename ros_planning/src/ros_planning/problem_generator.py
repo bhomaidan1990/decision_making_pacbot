@@ -95,7 +95,7 @@ class ProblemCreator:
                     )
                 ## Cube
                 
-                for cub in self.pattern_dict[lego_type][0][:4]:
+                for cub in self.pattern_dict[lego_type][0][:3]:
                     self.list_legos_included.append(cub)
                     objects.insert(-1, "    " + cub + "\n")
                 objects.insert(-1, "    - " + lego_type + "\n")
