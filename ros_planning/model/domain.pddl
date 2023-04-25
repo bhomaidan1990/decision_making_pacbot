@@ -104,7 +104,7 @@
             (not (in_stock ?c  ?r))
             (cube_at  ?c ?p)
             (not (empty ?p))
-            (increase (total-cost) 2)
+            (increase (total-cost) 0)
         )
     )
     ;;
@@ -126,7 +126,7 @@
             (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
-            (increase (total-cost) 2)
+            (increase (total-cost) 0)
         )
     )
 

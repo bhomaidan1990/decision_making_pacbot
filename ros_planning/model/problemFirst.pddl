@@ -42,6 +42,7 @@
      - red_brick
  )
  (:init 
+ (= (total-cost) 0) 
      ( under platform p_02_08_0 )
      ( empty p_05_11_0 )
      ( under platform p_05_11_0 )
@@ -165,4 +166,6 @@
      )
      ( brick_at rb1 p_05_12_0 p_05_13_0 )
  )
-) )
+) 
+ (:metric minimize (total-cost)) 
+)

@@ -47,7 +47,7 @@ class FDROSIface:
             "--alias",
             search_options,
             "--overall-time-limit",
-            " 30m "
+            " 30m ",
             "--plan-file",
             self.plan_path,
             self.domain_path,
