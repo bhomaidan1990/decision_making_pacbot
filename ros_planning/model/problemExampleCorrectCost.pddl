@@ -1,10 +1,11 @@
 (define (problem complex) 
  (:domain lego) 
  (:objects 
+    robot_arm
+     - robot
      operator
      - human
-     robot_arm
-     - robot
+     
      p_05_13_3
      p_02_11_3
      p_02_10_3

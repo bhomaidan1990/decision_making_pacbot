@@ -1,7 +1,9 @@
 <?xml version="1.0"?>
 <launch>
 
-   <node pkg="ros_planning" type="ros_planning_node.py" name="fd_planner_srv_node" cwd="node"/>
-   <node pkg="ros_planning" type="pddl_problem_iface.py" name="plan_srv_node" cwd="node"/>
+<arg name="help" default="False" doc="The Help"/>
+
+   <node pkg="ros_planning" type="ros_planning_node.py" name="fd_planner_srv_node" args="$(arg help)" cwd="node"/>
+   <node pkg="ros_planning" type="pddl_problem_iface.py" name="plan_srv_node"  cwd="node"/>
 
 </launch>

@@ -460,6 +460,7 @@ class ProblemCreator:
 
 ##========================================
 ## Test
+<<<<<<< HEAD
 #pattern_ = 'complex'
 #arm_ = 'left'        
 #pc_ = ProblemCreator(pattern_)
@@ -468,3 +469,13 @@ class ProblemCreator:
 # pc_.occupied_positions = ['p_02_08_0']
 # pc_.removeBlock('wc2')       
 #pc_.generatePDDLProblem()
+=======
+# pattern_ = 'complex'
+# arm_ = 'left'        
+# pc_ = ProblemCreator(pattern_)
+# pc_.initProblem()        
+# pc_.planning_level = 1
+# # pc_.occupied_positions = ['p_02_08_0']
+# # pc_.removeBlock('wc2')       
+# pc_.generatePDDLProblem()
+>>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
