@@ -43,7 +43,7 @@ class FDROSIface:
             "python3",
             self.planner_path,
             "--portfolio-single-plan",
-            "--portfolio-bound=18",
+            "--portfolio-bound=9",
             "--alias",
             search_options,
             "--overall-time-limit",

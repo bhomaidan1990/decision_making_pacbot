@@ -460,11 +460,11 @@ class ProblemCreator:
 
 ##========================================
 ## Test
-pattern_ = 'complex'
-arm_ = 'left'        
-pc_ = ProblemCreator(pattern_)
-pc_.initProblem()        
-pc_.planning_level = 1
+#pattern_ = 'complex'
+#arm_ = 'left'        
+#pc_ = ProblemCreator(pattern_)
+#pc_.initProblem()        
+#pc_.planning_level = 1
 # pc_.occupied_positions = ['p_02_08_0']
 # pc_.removeBlock('wc2')       
-pc_.generatePDDLProblem()
+#pc_.generatePDDLProblem()
