@@ -70,15 +70,9 @@
             (not (in_stock ?c  ?h))
             (cube_at  ?c ?p)
             (not (empty ?p))
-<<<<<<< HEAD
-<<<<<<<< HEAD:ros_planning/model/domain_new.pddl
-            (increase (total-cost) 0)
-========
+
             (increase (total-cost) 1)
->>>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321:ros_planning/model/domain_old.pddl
-=======
-            (increase (total-cost) 1)
->>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
+
         )
     )
     ;;
@@ -100,15 +94,8 @@
             (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
-<<<<<<< HEAD
-<<<<<<<< HEAD:ros_planning/model/domain_new.pddl
-            (increase (total-cost) 0)
-========
             (increase (total-cost) 1)
->>>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321:ros_planning/model/domain_old.pddl
-=======
-            (increase (total-cost) 1)
->>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
+
         )
     )
     ;;
@@ -126,11 +113,7 @@
             (not (in_stock ?c  ?r))
             (cube_at  ?c ?p)
             (not (empty ?p))
-<<<<<<< HEAD
-            (increase (total-cost) 3)
-=======
-            (increase (total-cost) 0)
->>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
+            (increase (total-cost) 2)
         )
     )
     ;;
@@ -152,11 +135,7 @@
             (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
-<<<<<<< HEAD
-            (increase (total-cost) 3)
-=======
-            (increase (total-cost) 0)
->>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
+            (increase (total-cost) 2)
         )
     )
 
@@ -176,11 +155,7 @@
             (not (in_stock ?c  ?h))
             (cube_at  ?c ?p)
             (not (empty ?p))
-<<<<<<< HEAD
             (increase (total-cost) 20)
-=======
-            (increase (total-cost) 10)
->>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
         )
     )
     ;;
@@ -202,11 +177,7 @@
             (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
-<<<<<<< HEAD
             (increase (total-cost) 20)
-=======
-            (increase (total-cost) 10)
->>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
         )
     )
 
@@ -227,7 +198,7 @@
             (not (in_stock ?c  ?r))
             (cube_at  ?c ?p)
             (not (empty ?p))
-            (increase (total-cost) 2)
+            (increase (total-cost) 0)
         )
     )
     ;;
@@ -249,7 +220,7 @@
             (brick_at  ?b ?p1 ?p2)
             (not (empty ?p1))
             (not (empty ?p2))
-            (increase (total-cost) 2)
+            (increase (total-cost) 0)
         )
     )
 )

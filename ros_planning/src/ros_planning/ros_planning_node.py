@@ -17,11 +17,12 @@ import sys
 from ros_planning.srv import Plan,PlanResponse
 
 class FDROSIface:
-    def __init__(self, pattern, flagHelp):
+    def __init__(self, flagHelp, pattern):
         """ """
         rospack = rospkg.RosPack()
+        self.flagHelp=flagHelp
         self.path = rospack.get_path('ros_planning')
-        if self.flagHelp == False:
+        if self.flagHelp == "False":
             self.domain_path  = self.path + "/model/domain_old.pddl"
         else:
             self.domain_path  = self.path + "/model/domain_new.pddl"
@@ -29,7 +30,7 @@ class FDROSIface:
         self.planner_path = self.path + "/downward/fast-downward.py"
         self.plan_path    = self.path + "/model/plan.txt"
         self.pattern=pattern
-        self.flagHelp=flagHelp
+        
         self.initROS()
 
     def callPlanner(self, req):
@@ -45,15 +46,15 @@ class FDROSIface:
         """
 
         if self.pattern == "complex":
-            if self.flagHelp == False:
-                bound_options= "--portfolio-bound=50"
+            if self.flagHelp == "False":
+                bound_options= "--portfolio-bound=9"
             else:
                 bound_options= "--portfolio-bound=18"
         elif self.pattern == "simple":
-            if self.flagHelp == False:
+            if self.flagHelp == "False":
                 bound_options= "--portfolio-bound=30"
             else:
-                bound_options= "--portfolio-bound=9"
+                bound_options= "--portfolio-bound=50"
 
         
         search_options = "seq-sat-fdss-2018"
@@ -61,11 +62,7 @@ class FDROSIface:
             "python3",
             self.planner_path,
             "--portfolio-single-plan",
-<<<<<<< HEAD
-            "--portfolio-bound=9",
-=======
             bound_options,
->>>>>>> 7c5665828816ede95076b6ccc7784cb2f8146321
             "--alias",
             search_options,
             "--overall-time-limit",
@@ -117,4 +114,4 @@ class FDROSIface:
 
 ##=======================================================
 if __name__ == "__main__":
-    fd_iface_ = FDROSIface(sys.argv[1])
+    fd_iface_ = FDROSIface(sys.argv[1],sys.argv[2])
